@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#070d19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RTG TCTT" />
+  <title>RTG Tân Cảng Cái Mép Thị Vải - TCTT — Tồn đọng, Vật tư &amp; HMI</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" onerror="window.__xlsxOffline=true"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" onerror="window.__ocrOffline=true"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" onerror="window.__fbOffline=true"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js" onerror="window.__fbOffline=true"></script>
+  <style>
+    :root {
+      --bg: #070d19;
+      --bg-elevated: #0f172a;
+      --surface: #131f35;
+      --surface-hover: #1a2944;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-strong: #0284c7;
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.15);
+      --info: #3b82f6;
+      --info-bg: rgba(59, 130, 246, 0.15);
+      --radius: 16px;
+      --shadow: 0 10px 28px rgba(2, 6, 23, 0.45);
+      --shadow-sm: 0 4px 12px rgba(2, 6, 23, 0.25);
+      --sidebar-width: 256px;
+      --nav-height: 68px;
+    }
+
+    html[data-theme="light"] {
+      --bg: #eef2f6;
+      --bg-elevated: #ffffff;
+      --surface: #ffffff;
+      --surface-hover: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: rgba(2, 132, 199, 0.35);
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0284c7;
+      --primary-strong: #0369a1;
+      --emerald: #059669;
+      --emerald-bg: #d1fae5;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --info: #2563eb;
+      --info-bg: #dbeafe;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+      --shadow-sm: 0 3px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { overflow-x: hidden; max-width: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(180deg, rgba(7, 13, 25, 0.84) 0%, rgba(7, 13, 25, 0.90) 100%),
+        url("image_80ec0e.jpg");
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
+    html[data-theme="light"] body {
+      background-image:
+        linear-gradient(180deg, rgba(238, 242, 246, 0.82) 0%, rgba(238, 242, 246, 0.92) 100%),
+        url("image_80ec0e.jpg");
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.45); }
+
+    /* ===== LOGIN GATE ===== */
+    #login-gate {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: linear-gradient(135deg, #d8e2ee 0%, #c8d6e6 50%, #d8e2ee 100%);
+      overflow: hidden;
+    }
+.login-bg-img {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+
+  /* Giảm cảm giác bị rửa màu / mờ */
+  mix-blend-mode: normal;
+  opacity: 0.65; /* hoặc 1 nếu không cần nền sáng lộ ra */
+  filter: contrast(1.08) saturate(1.05);
+
+  pointer-events: none;
+  z-index: 0;
+}
+    #login-gate.hidden { display: none !important; }
+    .login-card {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 340px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      padding: 8px 6px;
+      color: #163a72;
+    }
+    .login-title {
+      margin: 0 0 4px; font-size: 25px; font-weight: 900; text-align: center;
+      color: #163a72; text-shadow: 0 2px 12px rgba(255, 255, 255, 0.95);
+    }
+    .login-sub {
+      margin: 0 0 18px; font-size: 13px; font-weight: 700; color: #244c8a; text-align: center;
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.95);
+    }
+    .login-roles {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      background: rgba(255, 255, 255, 0.22); padding: 4px; border-radius: 14px;
+      border: 1px solid rgba(36, 76, 138, 0.14); margin-bottom: 16px;
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    }
+    .login-role-btn {
+      border: none; background: transparent; color: #163a72; padding: 9px 4px;
+      border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .login-role-btn.active {
+      background: rgba(43, 79, 140, 0.9); color: #ffffff;
+      box-shadow: 0 4px 12px rgba(43, 79, 140, 0.28);
+    }
+    .login-err {
+      display: none; background: rgba(239, 68, 68, 0.9);
+      border: 1px solid #dc2626; color: #ffffff;
+      border-radius: 10px; padding: 9px 12px; font-size: 12.5px; font-weight: 700;
+      text-align: center; margin-bottom: 12px;
+    }
+    .login-label {
+      display: block; font-size: 12.5px; font-weight: 800; color: #163a72;
+      margin-bottom: 5px; text-shadow: 0 1px 6px rgba(255, 255, 255, 0.95);
+    }
+    .login-input {
+      width: 100%; padding: 12px 15px; border-radius: 12px;
+      border: 1px solid rgba(36, 76, 138, 0.28);
+      background: rgba(255, 255, 255, 0.55); color: #0f172a;
+      font-size: 15px; font-weight: 600; outline: none;
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      box-shadow: none;
+    }
+    .login-input::placeholder { color: rgba(15, 23, 42, 0.55); }
+    .login-input:focus {
+      border-color: #2b4f8c;
+      background: rgba(255, 255, 255, 0.8);
+      box-shadow: 0 0 0 3px rgba(43, 79, 140, 0.2);
+    }
+    .login-submit {
+      width: 100%; padding: 13px; border-radius: 12px; border: none;
+      background: rgba(43, 79, 140, 0.94); color: #fff;
+      font-size: 14.5px; font-weight: 800; cursor: pointer; margin-top: 8px;
+      box-shadow: 0 6px 16px rgba(43, 79, 140, 0.3);
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .login-submit:hover { opacity: 0.95; }
+    .login-submit:active { transform: scale(0.98); }
+    .login-show-pass {
+      margin-top: 14px; display: flex; align-items: center; justify-content: center;
+      gap: 7px; font-size: 12.5px; font-weight: 700; color: #163a72; cursor: pointer;
+      user-select: none; text-shadow: 0 1px 6px rgba(255, 255, 255, 0.95);
+    }
+    .login-show-pass input { width: 15px; height: 15px; accent-color: #2b4f8c; cursor: pointer; }
+
+    /* ===== APP LAYOUT ===== */
+    .app-layout { display: flex; min-height: 100dvh; }
+    .sidebar {
+      display: none; width: var(--sidebar-width); background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-right: 1px solid var(--border); position: fixed;
+      top: 0; bottom: 0; left: 0; flex-direction: column; padding: 20px 14px; z-index: 40;
+    }
+    html[data-theme="light"] .sidebar { background: rgba(255, 255, 255, 0.92); }
+    @media (min-width: 960px) {
+      .sidebar { display: flex; }
+      .main-wrapper { margin-left: var(--sidebar-width); width: calc(100% - var(--sidebar-width)); }
+      .bottom-nav { display: none !important; }
+      body { padding-bottom: 28px; }
+      .fab { bottom: 28px !important; right: 30px !important; }
+    }
+    .sidebar-brand {
+      display: flex; align-items: center; gap: 12px;
+      padding: 6px 10px 18px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+    }
+    .brand-logo {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: #ffffff;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.25);
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden; padding: 3px; flex-shrink: 0;
+    }
+    .brand-logo img {
+      width: 100%; height: 100%; object-fit: contain; display: block;
+    }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .side-btn {
+      display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+      border-radius: 12px; border: 1px solid transparent; background: transparent;
+      color: var(--text-muted); font-size: 14px; font-weight: 600; cursor: pointer;
+      text-align: left; transition: all 0.18s ease; position: relative;
+    }
+    .side-btn:hover { background: var(--surface); color: var(--text); transform: translateX(2px); }
+    .side-btn.active {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(2, 132, 199, 0.08));
+      color: var(--primary);
+      border-color: var(--border-strong);
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+
+    .main-wrapper { width: 100%; padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 24px); }
+    .topbar {
+      position: sticky; top: 0; z-index: 35;
+      background: rgba(7, 13, 25, 0.78);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(11px + env(safe-area-inset-top)) 16px 11px;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+    html[data-theme="light"] .topbar { background: rgba(255, 255, 255, 0.85); }
+    .topbar-title h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.2px; }
+    .topbar-title p { margin: 1px 0 0; font-size: 11.5px; color: var(--text-muted); }
+    .topbar-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+
+    .icon-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      border-radius: 11px; padding: 7px 11px; font-size: 12px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      transition: all 0.15s ease; box-shadow: var(--shadow-sm);
+    }
+    .icon-btn:hover { border-color: var(--primary); background: var(--surface-hover); transform: translateY(-1px); }
+    .container { max-width: 1180px; margin: 0 auto; padding: 18px 18px; }
+    .tab-pane { display: none; animation: fadeIn 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
+    .tab-pane.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin: 16px 0 10px; }
+    .section-title { margin: 0; font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+
+    .port-hero {
+      position: relative; border-radius: 22px; overflow: hidden;
+      border: 1px solid var(--border-strong); box-shadow: 0 18px 40px rgba(2, 6, 23, 0.45);
+      margin-bottom: 16px; min-height: clamp(220px, 34vw, 340px);
+      display: flex; align-items: flex-end; background: #071326;
+    }
+    .port-hero-svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .port-hero-overlay {
+      position: relative; z-index: 2; width: 100%; padding: 20px 22px;
+      background: linear-gradient(180deg, rgba(2, 6, 23, 0.0) 0%, rgba(2, 6, 23, 0.72) 55%, rgba(2, 6, 23, 0.94) 100%);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; color: #f8fafc;
+    }
+    .port-hero-title { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+    .port-hero-sub { margin: 4px 0 0; font-size: 12.5px; color: #cbd5e1; }
+    .hero-pill-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .hero-pill {
+      background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(56, 189, 248, 0.45);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      color: #e0f2fe; padding: 5px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+    }
+
+    /* Accordion cho trang Tổng quan */
+    .dash-accordion {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); margin-bottom: 12px; box-shadow: var(--shadow-sm); overflow: hidden;
+    }
+    .dash-accordion summary {
+      list-style: none; cursor: pointer; padding: 13px 16px;
+      font-size: 14px; font-weight: 800; display: flex;
+      justify-content: space-between; align-items: center; user-select: none;
+    }
+    .dash-accordion summary::-webkit-details-marker { display: none; }
+    .dash-accordion summary::after { content: "▾"; font-size: 14px; color: var(--text-muted); transition: transform 0.2s; }
+    .dash-accordion[open] summary::after { transform: rotate(180deg); }
+    .dash-accordion-body { padding: 0 16px 16px; border-top: 1px solid var(--border); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding-top: 14px; }
+    @media (min-width: 720px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi-card {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow-sm);
+      cursor: pointer; position: relative; overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .kpi-card:hover { transform: translateY(-3px); border-color: var(--primary); box-shadow: var(--shadow); }
+    .kpi-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--primary); }
+    .kpi-card.emerald::before { background: var(--emerald); }
+    .kpi-card.amber::before { background: var(--amber); }
+    .kpi-card.danger::before { background: var(--danger); }
+    .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+    .kpi-value { font-size: 28px; font-weight: 900; margin-top: 6px; letter-spacing: -0.5px; line-height: 1.1; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+      box-shadow: var(--shadow-sm); transition: border-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+    }
+    .card-clickable { cursor: pointer; }
+    .card-clickable:hover { border-color: var(--primary); background: var(--surface-hover); transform: translateY(-2px); box-shadow: var(--shadow); }
+
+    .bar-row { margin-top: 10px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+    .bar-track { width: 100%; height: 10px; border-radius: 999px; background: rgba(148, 163, 184, 0.2); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--primary-strong), var(--primary)); }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .badge-emerald { background: var(--emerald-bg); color: var(--emerald); border: 1px solid rgba(16,185,129,0.35); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245,158,11,0.35); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(239,68,68,0.35); }
+    .badge-info { background: var(--info-bg); color: var(--info); border: 1px solid rgba(59,130,246,0.35); }
+    .badge-muted { background: rgba(148,163,184,0.16); color: var(--text-muted); border: 1px solid var(--border); }
+
+    .btn {
+      padding: 9px 15px; border-radius: 11px; border: 1px solid transparent;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:hover { opacity: 0.94; transform: translateY(-1px); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3); }
+    .btn-amber { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #0f172a; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25); }
+    .btn-emerald { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28); }
+    .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; }
+    .btn-outline { background: transparent; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--primary); background: rgba(56, 189, 248, 0.08); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 9px; }
+    .btn-block { width: 100%; }
+
+    .input, .select, .textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--bg-elevated);
+      color: var(--text); font-size: 13.5px; font-family: inherit; outline: none;
+    }
+    @media (max-width: 640px) {
+      .input, .select, .textarea { font-size: 16px; min-height: 44px; }
+      .form-row-2 { grid-template-columns: 1fr !important; }
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2); }
+    .form-group { margin-bottom: 12px; }
+    .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-row-3 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 640px) { .form-row-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; margin-bottom: 10px; }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-muted); font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--primary-strong); color: #fff; border-color: var(--primary-strong); }
+
+    .fleet-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 640px) { .fleet-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1024px) { .fleet-grid { grid-template-columns: repeat(5, 1fr); } }
+    .crane-card {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 9px;
+      box-shadow: var(--shadow-sm); transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .crane-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+    .crane-card.online { border-color: rgba(16, 185, 129, 0.45); }
+    .crane-card.warn { border-color: rgba(245, 158, 11, 0.6); }
+    .crane-card.offline { border-color: rgba(239, 68, 68, 0.6); }
+    .crane-top { display: flex; justify-content: space-between; align-items: center; }
+    .crane-code { font-size: 16px; font-weight: 800; }
+    .ip-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px; color: var(--primary); background: rgba(56, 189, 248, 0.1);
+      padding: 3px 6px; border-radius: 6px; display: inline-block; cursor: pointer;
+    }
+
+    .hmi-screen-wrap { background: #020617; border: 3px solid #475569; border-radius: 12px; padding: 10px; margin: 10px auto; max-width: 420px; }
+    .hmi-bezel-label { display: flex; justify-content: space-between; font-size: 10px; font-family: ui-monospace, monospace; color: #94a3b8; margin-bottom: 6px; }
+    .reg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .reg-cell { background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 5px 6px; font-family: ui-monospace, monospace; font-size: 11px; color: #e2e8f0; }
+    .reg-cell span { color: #38bdf8; font-weight: 700; display: block; font-size: 10px; }
+
+    .modal-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px; margin-bottom: 12px; }
+    .modal-tab-btn { padding: 8px 10px; border-radius: 9px; border: none; background: transparent; color: var(--text-muted); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .modal-tab-btn.active { background: var(--primary-strong); color: #fff; }
+    .vnc-placeholder { text-align: center; padding: 20px; color: #94a3b8; font-size: 12.5px; max-width: 340px; }
+
+    .inv-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .inv-qty { min-width: 74px; text-align: center; padding: 6px 8px; border-radius: 10px; background: var(--bg-elevated); border: 1px solid var(--border); }
+    .inv-qty.low { background: var(--danger-bg); border-color: rgba(239, 68, 68, 0.45); color: var(--danger); }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: flex; align-items: stretch; justify-content: center; z-index: 45;
+    }
+    html[data-theme="light"] .bottom-nav { background: rgba(255, 255, 255, 0.94); }
+    .nav-btn {
+      flex: 1; max-width: 140px;
+      border: none; background: transparent; color: var(--text-muted);
+      font-size: 10.5px; font-weight: 700; display: flex;
+      flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer;
+      transition: color 0.15s ease, transform 0.12s ease; position: relative;
+    }
+    .nav-btn:active { transform: scale(0.92); }
+    .nav-btn.active { color: var(--primary); }
+/* ===== CÂN GIỮA RIÊNG CHO TÀI XẾ ===== */
+    body.role-taixe .container {
+      max-width: 720px;
+    }
+    body.role-taixe .bottom-nav .nav-btn {
+      max-width: 240px;
+      font-size: 12px;
+    }
+    body.role-taixe .sidebar-nav {
+      justify-content: center;
+    }
+    body.role-kythuat .bottom-nav .nav-btn {
+      max-width: 180px;
+      font-size: 11.5px;
+    }
+    html[data-theme="light"] .bottom-nav { background: rgba(255, 255, 255, 0.94); }
+    .nav-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      font-size: 10.5px; font-weight: 700; display: flex;
+      flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer;
+      transition: color 0.15s ease, transform 0.12s ease; position: relative;
+    }
+    .nav-btn:active { transform: scale(0.92); }
+    .nav-btn.active { color: var(--primary); }
+
+    .fab {
+      position: fixed; right: 16px;
+      bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 14px);
+      width: 56px; height: 56px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, #fbbf24, #ea580c); color: #0f172a;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.45);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 46;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .fab:hover { transform: scale(1.06); box-shadow: 0 12px 28px rgba(245, 158, 11, 0.55); }
+    .fab:active { transform: scale(0.95); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      z-index: 60; display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 16px; } }
+    .modal-sheet {
+      background: var(--bg-elevated); color: var(--text); width: 100%; max-width: 620px;
+      max-height: 88dvh; overflow-y: auto; border-radius: 22px 22px 0 0;
+      border: 1px solid var(--border); padding: 20px 18px 26px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); animation: modalUp 0.22s ease;
+    }
+    @keyframes modalUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @media (min-width: 640px) { .modal-sheet { border-radius: 18px; } }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .modal-title { margin: 0; font-size: 16px; font-weight: 800; }
+    .close-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 18px; cursor: pointer; }
+
+    .toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%) translateY(-16px);
+      background: var(--primary-strong); color: #fff; padding: 10px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700; z-index: 10001; opacity: 0; pointer-events: none;
+      transition: all 0.2s ease; box-shadow: var(--shadow); white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .empty { text-align: center; padding: 24px 12px; color: var(--text-muted); font-size: 13px; border: 1px dashed var(--border); border-radius: var(--radius); }
+
+    .zone-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (min-width: 640px) { .zone-grid { grid-template-columns: repeat(5, 1fr); } }
+    @media (min-width: 1024px) { .zone-grid { grid-template-columns: repeat(8, 1fr); } }
+    .zone-card { background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; cursor: pointer; position: relative; user-select: none; }
+    .zone-card.active { border-color: var(--primary); background: rgba(56, 189, 248, 0.16); }
+    .zone-card.has-urgent { border-color: rgba(239, 68, 68, 0.7); }
+    .zone-card.has-open { border-color: rgba(245, 158, 11, 0.6); }
+    .zone-code { font-size: 13px; font-weight: 800; }
+    .zone-count { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-weight: 700; }
+    .zone-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); }
+    .zone-card.has-open .zone-dot { background: var(--amber); }
+    .zone-card.has-urgent .zone-dot { background: var(--danger); }
+
+    code.inline { font-family: ui-monospace, monospace; background: rgba(56, 189, 248, 0.14); color: var(--primary); padding: 1px 5px; border-radius: 5px; font-size: 12px; }
+     /* ===== EXCEL-STYLE TABLE ===== */
+    .inv-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+    .inv-excel-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 820px;
+      font-size: 12.5px;
+    }
+    .inv-excel-table th, .inv-excel-table td {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .inv-excel-table thead th {
+      background: rgba(2, 132, 199, 0.18);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 12px;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .inv-excel-table tbody tr:hover { background: var(--surface-hover); }
+    .inv-excel-table tbody tr.row-ok { background: rgba(16, 185, 129, 0.16); }
+    .inv-excel-table tbody tr.row-ok:hover { background: rgba(16, 185, 129, 0.24); }
+    .inv-excel-table tbody tr.row-out { background: rgba(239, 68, 68, 0.16); }
+    .inv-excel-table tbody tr.row-out:hover { background: rgba(239, 68, 68, 0.24); }
+    .inv-num { text-align: right !important; font-variant-numeric: tabular-nums; font-weight: 700; }
+    .xl-th-inner { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .xl-filter-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border-radius: 5px;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 10px;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .xl-filter-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .xl-filter-btn.active { background: var(--primary-strong); border-color: var(--primary); color: #ffffff; }
+    .xl-filter-popover {
+      position: fixed;
+      z-index: 9990;
+      width: 256px;
+      max-height: 360px;
+      display: none;
+      flex-direction: column;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.55);
+      padding: 10px;
+    }
+    .xl-filter-popover.open { display: flex; }
+    .xl-filter-list {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 195px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      margin: 8px 0;
+      background: var(--surface);
+    }
+    .xl-filter-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 6px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .xl-filter-item:hover { background: var(--surface-hover); }
+    .xl-filter-item input { width: 15px; height: 15px; accent-color: var(--primary-strong); cursor: pointer; flex-shrink: 0; }
+    .xl-filter-item-text { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .xl-filter-item-cnt { font-size: 11px; color: var(--text-muted); font-weight: 700; }
+.bl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.bl-table{width:100%;min-width:1040px;border-collapse:collapse;font-size:13px}
+.bl-table th{background:#164873;color:#fff;border:1px solid #0e3252;padding:10px;white-space:nowrap}
+.bl-table th .xl-filter-btn{margin-left:8px}
+.bl-table td{border:1px solid var(--border);padding:9px 10px}
+.bl-table tbody tr{cursor:pointer}
+.bl-table tr.ok{background:rgba(16,185,129,.12)}.bl-table tr.urgent{background:rgba(239,68,68,.12)}
+ </style>
+</head>
+<body>
+  <!-- MÀN HÌNH ĐĂNG NHẬP -->
+  <div id="login-gate">
+    <img class="login-bg-img" src="tctt 2.jpg" alt="" onerror="this.style.display='none'" />
+    <div class="login-card">
+      <h2 class="login-title">Hệ thống RTG — TCTT</h2>
+      <p class="login-sub">Quản lý Tồn đọng, Vật tư &amp; HMI </p>
+
+      <div class="login-roles">
+        <button type="button" class="login-role-btn active" onclick="selectLoginRole('admin', this)">Admin</button>
+        <button type="button" class="login-role-btn" onclick="selectLoginRole('kythuat', this)">Kỹ thuật</button>
+        <button type="button" class="login-role-btn" onclick="selectLoginRole('taixe', this)">Tài xế</button>
+      </div>
+
+      <div id="login-err" class="login-err">Sai tài khoản hoặc mật khẩu!</div>
+
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="login-label" for="login-user">Tài khoản</label>
+          <input id="login-user" class="login-input" value="admin" placeholder="Nhập tài khoản..." required />
+        </div>
+        <div class="form-group">
+          <label class="login-label" for="login-pass">Mật khẩu</label>
+          <input id="login-pass" type="password" class="login-input" placeholder="Nhập mật khẩu..." required />
+        </div>
+        <button type="submit" class="login-submit">Đăng nhập vào hệ thống</button>
+      </form>
+
+      <label class="login-show-pass">
+        <input type="checkbox" onchange="toggleLoginPass(this.checked)" />
+        <span>Hiện mật khẩu</span>
+      </label>
+    </div>
+  </div>
+
+  <!-- GIAO DIỆN CHÍNH -->
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <img src="bg-tctt_3.jfif" alt="Logo TCTT" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2" style="display:none;"><path d="M4 20h16M6 20V8l4-4h8v16M10 4v16M18 8h2v4h-2"/></svg>
+        </div>
+        <div>
+          <div style="font-weight:800; font-size:14px;">RTG TCTT</div>
+          <div style="font-size:11px; color:var(--text-muted);">Cái Mép Thị Vải • 6+1</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="side-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 Tổng quan</button>
+        <button class="side-btn" data-tab="equipment" onclick="switchTab('equipment')">🖥️ Thiết bị &amp; HMI</button>
+        <button class="side-btn" data-tab="backlog" onclick="switchTab('backlog')">📋 Tồn đọng</button>
+        <button class="side-btn" data-tab="inventory" onclick="switchTab('inventory')">📦 Vật tư</button>
+        <button class="side-btn" data-tab="driver-req" onclick="switchTab('driver-req')">👷 Yêu cầu (Tài xế) <span id="dr-badge-side" class="badge badge-danger" style="margin-left:auto; display:none;">0</span></button>
+        <button class="side-btn" data-tab="settings" onclick="switchTab('settings')">⚙️ Cài đặt </button>
+      </nav>
+    </aside>
+
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1>TỔNG CÔNG TY TÂN CẢNG SÀI GÒN - SNP</h1>
+          <h1>CÔNG TY TNHH MỘT THÀNH VIÊN CẢNG TÂN CẢNG CÁI MÉP THỊ VẢI - TCTT</h1>
+          <!-- <p id="topbar-subtitle">15 cẩu RTG 6+1 (No01–No15) • HMI Fuji TS2060i • Real-time Firebase</p> -->
+        </div>
+        <div class="topbar-actions">
+          <!--<span id="net-status-badge" class="badge badge-amber">● Đang nối Cloud...</span>
+          <button class="icon-btn" onclick="openShareAppModal()">📲 Chia sẻ</button>
+          <button class="icon-btn" onclick="toggleTheme()" id="theme-btn">☀️ Sáng</button>-->
+          <button class="icon-btn" onclick="handleLogout()" title="Khóa đăng nhập">🚪 Thoát</button>
+        </div>
+      </header>
+
+      <main class="container">
+        <!-- TAB 1: TỔNG QUAN -->
+        <section id="tab-dashboard" class="tab-pane active">
+          <div class="port-hero">
+           <div id="port-hero-art" style="position:absolute; inset:0;"></div>
+            <img src="tctt.png" alt="RTG TCTT"
+  style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; z-index:0;"/>
+            <div class="port-hero-overlay">
+              <div>
+                <h2 class="port-hero-title">Tân Cảng Cái Mép Thị Vải - TCTT</h2>
+                <p class="port-hero-sub">Giám sát 15 cẩu RTG (No01–No15), tồn đọng kỹ thuật, kho vật tư;</p>
+              </div>
+              <div class="hero-pill-row" id="hero-status-pills"></div>
+            </div>
+          </div>
+
+          <details class="dash-accordion" open>
+            <summary>📊 Tổng Hợp </summary>
+            <div class="dash-accordion-body">
+              <div class="kpi-grid" id="kpi-grid"></div>
+            </div>
+          </details>
+
+          <details class="dash-accordion">
+            <summary>🛠️ Tồn đọng thiết bị</summary>
+            <div class="dash-accordion-body" id="assembly-chart"></div>
+          </details>
+
+          <details class="dash-accordion">
+            <summary>🚨 Alam (Cảnh báo HMI / Offline)</summary>
+            <div class="dash-accordion-body" id="attention-cranes"></div>
+          </details>
+
+          <details class="dash-accordion">
+            <summary>⚠️ Vật tư kho</summary>
+            <div class="dash-accordion-body">
+              <div id="dash-low-stock" style="padding-top:10px;"></div>
+              <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="switchTab('inventory')">Xem kho vật tư</button>
+            </div>
+          </details>
+        </section>
+
+        <!-- TAB 2: THIẾT BỊ & HMI -->
+        <section id="tab-equipment" class="tab-pane">
+          <div class="section-head">
+            <h2 class="section-title">🖥️ Thiết bị RTG No01–No15</h2>
+            <button class="btn btn-primary btn-sm" onclick="pingAllCranes()">Quét LAN toàn đội</button>
+          </div>
+          <div class="fleet-grid" id="fleet-grid"></div>
+        </section>
+
+        <!-- TAB 3: TỒN ĐỌNG -->
+        <section id="tab-backlog" class="tab-pane">
+          <div class="section-head">
+            <h2 class="section-title">📋 Tồn đọng kỹ thuật (Backlog)</h2>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="openImageScanModal()">📷 Quét ảnh</button>
+              <button class="btn btn-amber btn-sm" onclick="openBacklogFormModal()">+ Tồn đọng mới</button>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer">📥 Nhập Excel<input type="file" accept=".xlsx,.xls,.csv" style="display:none" onchange="importBacklogExcel(event)"></label>
+              <button class="btn btn-outline btn-sm" onclick="exportBacklogExcel()">📤 Xuất Excel</button>
+            </div>
+          </div>
+ 
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px; font-weight:700;" id="zone-selected-label">Đang xem: Tất cả 15 cẩu</div>
+          <div class="zone-grid" id="bl-zone-grid"></div>
+ 
+          <div class="form-row-3" style="margin-bottom:10px;">
+            <select id="bl-filter-crane" class="select" onchange="renderBacklog()"></select>
+            <select id="bl-filter-priority" class="select" onchange="renderBacklog()">
+              <option value="ALL">Mọi mức ưu tiên</option>
+              <option value="Khẩn cấp">Khẩn cấp</option>
+              <option value="Cao">Cao</option>
+              <option value="Trung bình">Trung bình</option>
+              <option value="Thấp">Thấp</option>
+            </select>
+            <select id="bl-filter-team" class="select" onchange="renderBacklog()">
+              <option value="ALL">Mọi tổ phụ trách</option>
+              <option value="Điện">Tổ Điện</option>
+              <option value="Máy">Tổ Máy</option>
+              <option value="Cơ Khí">Tổ Cơ Khí</option>
+            </select>
+          </div>
+ 
+          <input id="bl-search" class="input" style="margin-bottom:8px" placeholder="🔍 Tìm nội dung, nhân sự, phương án, vật tư..." oninput="renderBacklog()">
+          <div class="chip-row" id="bl-status-chips"></div>
+          <div id="bl-count" style="font-size:12px;color:var(--text-muted);margin-bottom:6px"></div>
+          <div id="backlog-list"></div>
+        </section>
+        <!-- TAB 4: VẬT TƯ -->
+        <section id="tab-inventory" class="tab-pane">
+          <div class="section-head">
+            <h2 class="section-title">📦 Kho vật tư</h2>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <label class="btn btn-emerald btn-sm" style="cursor:pointer;">
+                📥 Nhập Excel/CSV
+                <input type="file" accept=".xlsx,.xls,.csv" style="display:none;" onchange="importInventoryExcel(event)" />
+              </label>
+              <button class="btn btn-primary btn-sm" onclick="exportInventoryExcel()">📤 Xuất Excel</button>
+              <button class="btn btn-outline btn-sm" onclick="clearInvColFilters()" title="Xóa toàn bộ bộ lọc">🔄 Xóa lọc</button>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <input id="inv-search" class="input" style="flex:1; min-width:220px;" placeholder="🔍 Tìm nhanh Mã Kho, Mã Hàng, Tên Hàng, Ghi chú..." oninput="renderInventory()" />
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span id="inv-count-label" style="font-size:12px; color:var(--text-muted); font-weight:700; white-space:nowrap;">Đang hiển thị: 0 vật tư</span>
+              <div style="display:flex; gap:4px; background:var(--surface); padding:3px; border-radius:999px; border:1px solid var(--border);">
+                <button id="btn-inv-table" class="chip active" style="border:none; padding:5px 10px;" onclick="invViewMode='table'; renderInventory()">📊 Bảng Excel</button>
+                <button id="btn-inv-card" class="chip" style="border:none; padding:5px 10px;" onclick="invViewMode='card'; renderInventory()">🗂️ Thẻ</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="inventory-list"></div>
+        </section>
+        <!-- TAB 5: YÊU CẦU TÀI XẾ -->
+        <section id="tab-driver-req" class="tab-pane">
+          <div class="section-head">
+            <h2 class="section-title">👷 Yêu cầu vật tư sửa chữa</h2>
+            <button class="btn btn-amber btn-sm" onclick="openDriverRequestModal()">+ Gửi yêu cầu mới</button>
+          </div>
+          <div class="chip-row" id="dr-status-chips"></div>
+          <div id="driver-req-list"></div>
+        </section>
+
+        <!-- TAB 6: CÀI ĐẶT & ĐỒNG BỘ -->
+        <section id="tab-settings" class="tab-pane">
+          <div class="section-head">
+            <h2 class="section-title">⚙️ Cài đặt &amp; Đồng bộ Cloud</h2>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 8px; font-size:14px;">☁️ Đồng bộ Real-time (Firebase Database)</h3>
+            <p style="font-size:12px; color:var(--text-muted); margin:0 0 10px;">
+              Đã gắn sẵn Firebase dự án <b>test-224b0</b>. Mọi thao tác trên điện thoại/PC tự động cập nhật tức thì cho các máy khác.
+            </p>
+            <div class="form-group">
+              <label class="form-label">Firebase Database URL</label>
+              <input id="cfg-firebase-url" class="input" placeholder="https://test-224b0-default-rtdb.asia-southeast1.firebasedatabase.app/" />
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button class="btn btn-primary btn-sm" onclick="connectFirebaseRealtime()">Kết nối &amp; Bật Real-time</button>
+              <button class="btn btn-emerald btn-sm" onclick="pushLocalToFirebase()">Đẩy dữ liệu máy này lên Cloud</button>
+              <button class="btn btn-danger btn-sm" onclick="disconnectFirebaseRealtime()">Ngắt kết nối</button>
+            </div>
+            <div id="rt-sync-status" style="margin-top:10px; font-size:12px; font-weight:700; color:var(--amber);">Trạng thái: Đang khởi tạo kết nối Firebase...</div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 8px; font-size:14px;">🔔 Thông báo Telegram khi Tài xế gửi yêu cầu</h3>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label class="form-label">Telegram Bot Token</label>
+                <input id="cfg-tg-token" class="input" placeholder="VD: 712345678:AAH..." />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Telegram Chat ID</label>
+                <input id="cfg-tg-chatid" class="input" placeholder="VD: -1001234567890" />
+              </div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="saveTelegramConfig()">Lưu cấu hình Telegram</button>
+          </div>
+
+          <div class="card">
+            <h3 style="margin:0 0 10px; font-size:14px;">Sao lưu, Khôi phục &amp; Xuất báo cáo</h3>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <button class="btn btn-primary btn-sm" onclick="exportBackupJSON()">Tải sao lưu JSON</button>
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                Nhập file JSON
+                <input type="file" accept="application/json" style="display:none" onchange="importBackupJSON(event)" />
+              </label>
+              <button class="btn btn-danger btn-sm" onclick="confirmResetData()">Khôi phục dữ liệu mẫu</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span>📊</span>Tổng quan</button>
+      <button class="nav-btn" data-tab="equipment" onclick="switchTab('equipment')"><span>🖥️</span>HMI</button>
+      <button class="nav-btn" data-tab="backlog" onclick="switchTab('backlog')"><span>📋</span>Tồn đọng</button>
+      <button class="nav-btn" data-tab="inventory" onclick="switchTab('inventory')"><span>📦</span>Vật tư</button>
+      <button class="nav-btn" data-tab="driver-req" onclick="switchTab('driver-req')"><span>👷</span>Tài xế</button>
+      <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span>⚙️</span>Cài đặt</button>
+    </nav>
+
+    <button class="fab" onclick="openBacklogFormModal()" title="Tạo nhanh phiếu tồn đọng">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop" onclick="if(event.target.id==='modal-backdrop') closeModal()">
+    <div class="modal-sheet" id="modal-content"></div>
+  </div>
+   <div id="xl-filter-popover" class="xl-filter-popover" onclick="event.stopPropagation()"></div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const AUTH_KEY = 'rtg_tctt_auth_session_v1';
+    const STORAGE_KEY = 'rtg_ops_manager_pro_v1';
+    const FB_URL_KEY = 'rtg_ops_firebase_url_v1';
+    const TG_KEY = 'rtg_tctt_tg_config_v1';
+    const DEFAULT_FB_URL = 'https://test-224b0-default-rtdb.asia-southeast1.firebasedatabase.app/';
+
+    const AUTH_USERS = {
+      admin: { pass: 'tctt2026', role: 'Admin', tabs: ['dashboard', 'equipment', 'backlog', 'inventory', 'driver-req', 'settings'] },
+      kythuat: { pass: '123456', role: 'Kỹ thuật', tabs: ['dashboard', 'backlog', 'inventory'] },
+      taixe: { pass: '123456', role: 'Tài xế', tabs: ['driver-req'] }
+    };
+    const ASSEMBLIES = ['Gantry', 'Trolley', 'Hoist', 'Spreader', 'Diesel/AVR/PLC'];
+    const PRIORITIES = ['Khẩn cấp', 'Cao', 'Trung bình', 'Thấp'];
+    const STATUSES = ['Mới ghi nhận', 'Chờ vật tư', 'Đang xử lý', 'Hoàn thành'];
+    const TEAMS = ['Điện', 'Máy', 'Cơ Khí'];
+
+    let fbDbRef = null;
+    let isRemoteUpdate = false;
+    let lastKnownDrCount = null;
+    let blStatusFilter = 'ALL';
+    let drStatusFilter = 'ALL';
+    let currentHmiTab = 'sim';
+
+    function getCurrentAllowedTabs() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(AUTH_KEY) || sessionStorage.getItem(AUTH_KEY) || '{}');
+        const user = (saved.user || 'admin').toLowerCase();
+        return (AUTH_USERS[user] && AUTH_USERS[user].tabs) ? AUTH_USERS[user].tabs : AUTH_USERS.admin.tabs;
+      } catch (e) {
+        return AUTH_USERS.admin.tabs;
+      }
+    }
+
+    function applyRolePermissions() {
+      const allowed = getCurrentAllowedTabs();
+      let curUser = 'admin';
+      try {
+        const saved = JSON.parse(localStorage.getItem(AUTH_KEY) || sessionStorage.getItem(AUTH_KEY) || '{}');
+        curUser = (saved.user || 'admin').toLowerCase();
+      } catch (e) {}
+      document.body.classList.remove('role-admin', 'role-kythuat', 'role-taixe');
+      document.body.classList.add('role-' + curUser);
+
+      document.querySelectorAll('.side-btn[data-tab], .nav-btn[data-tab]').forEach(btn => {
+        btn.style.display = allowed.includes(btn.dataset.tab) ? '' : 'none';
+      });
+      const fab = document.querySelector('.fab');
+      if (fab) fab.style.display = allowed.includes('backlog') ? 'flex' : 'none';
+      const activePane = document.querySelector('.tab-pane.active');
+      const curTab = activePane ? activePane.id.replace('tab-', '') : '';
+      if (!allowed.includes(curTab)) {
+        switchTab(allowed[0]);
+      }
+    }
+
+    function checkAuthGate() {
+      const gate = document.getElementById('login-gate');
+      // Luôn xóa phiên lưu dài hạn cũ để mỗi lần mở app đều phải qua màn hình đăng nhập
+      localStorage.removeItem(AUTH_KEY);
+      const saved = sessionStorage.getItem(AUTH_KEY);
+      if (saved) {
+        gate.classList.add('hidden');
+        applyRolePermissions();
+      } else {
+        gate.classList.remove('hidden');
+      }
+    }
+
+    function playAlertBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.18);
+      } catch (e) {}
+    }
+
+    function selectLoginRole(user, btn) {
+      document.querySelectorAll('.login-role-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.getElementById('login-user').value = user;
+      document.getElementById('login-pass').focus();
+      document.getElementById('login-err').style.display = 'none';
+    }
+
+    function toggleLoginPass(checked) {
+      const inp = document.getElementById('login-pass');
+      if (inp) inp.type = checked ? 'text' : 'password';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const user = (document.getElementById('login-user').value || '').trim().toLowerCase();
+      const pass = (document.getElementById('login-pass').value || '').trim();
+      const found = AUTH_USERS[user];
+      if (!found || found.pass !== pass) {
+        document.getElementById('login-err').style.display = 'block';
+        return;
+      }
+      document.getElementById('login-err').style.display = 'none';
+      sessionStorage.setItem(AUTH_KEY, JSON.stringify({ user, role: found.role, loginAt: Date.now() }));
+      document.getElementById('login-gate').classList.add('hidden');
+      applyRolePermissions();
+      switchTab(found.tabs[0]);
+      showToast(`Xin chào ${found.role}!`);
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(AUTH_KEY);
+      sessionStorage.removeItem(AUTH_KEY);
+      document.getElementById('login-gate').classList.remove('hidden');
+    }
+
+    function createDefaultData() {
+      const cranes = Array.from({ length: 15 }, (_, i) => {
+        const num = String(i + 1).padStart(2, '0');
+        let hmiStatus = 'Online', opStatus = 'Đang hoạt động', faultCode = '0', faultText = '', alarmFlag = 0;
+        if (num === '04') { hmiStatus = 'Cảnh báo'; opStatus = 'Cảnh báo'; faultCode = 'E-204'; faultText = 'Sụt áp nguồn PLC NP1PS-74R'; alarmFlag = 1; }
+        else if (num === '07') { hmiStatus = 'Cảnh báo'; opStatus = 'Dừng sự cố'; faultCode = 'E-116'; faultText = 'Mất tín hiệu cảm biến dẫn hướng Macome GS-116'; alarmFlag = 1; }
+        else if (num === '11') { hmiStatus = 'Offline'; opStatus = 'Dừng bảo dưỡng'; faultCode = 'E-308'; faultText = 'Mất kết nối LAN tới TS2060i / Rò rỉ Spreader'; alarmFlag = 1; }
+        return {
+          id: `No${num}`, name: `RTG No${num}`, ip: `192.168.1.${101 + i}`, vncPort: 5900,
+          hmiStatus, opStatus, lastSync: '28/12 08:45',
+          regs: { u100: (i % 6) + 1, u101: 35 + ((i * 11) % 55), u102: i % 2 === 0 ? 1 : 0, u103: 1240 + i * 37, u104: faultCode, u105: alarmFlag },
+          faultText
+        };
+      });
+
+      const inventory = [
+        { id: 'VT01', name: 'Cảm biến từ dẫn hướng Macome GS-116', partNo: 'GS-116', location: 'Kệ B2-08', qty: 2, minQty: 3, unit: 'Cái' },
+        { id: 'VT02', name: 'Cảm biến SICK LMS111 / MLS chống va chạm', partNo: 'LMS111-10100', location: 'Kệ B1-03', qty: 1, minQty: 2, unit: 'Bộ' },
+        { id: 'VT03', name: 'Cảm biến tiệm cận IFM IG0011', partNo: 'IG0011', location: 'Kệ B2-05', qty: 4, minQty: 6, unit: 'Cái' },
+        { id: 'VT04', name: 'Chổi than / Vành trượt Conductix-Wampfler', partNo: '3TP270/2', location: 'Kệ D1-02', qty: 8, minQty: 10, unit: 'Viên' },
+        { id: 'VT05', name: 'Bo mạch kích từ AVR MX321', partNo: 'MX321', location: 'Kệ A2-01', qty: 2, minQty: 1, unit: 'Bộ' },
+        { id: 'VT09', name: 'Bộ nguồn PLC Fuji NP1PS-74R', partNo: 'NP1PS-74R', location: 'Kệ A1-02', qty: 1, minQty: 2, unit: 'Cái' },
+        { id: 'VT10', name: 'Phớt xy lanh khóa gù Spreader', partNo: 'SP-SEAL-80', location: 'Kệ E1-04', qty: 7, minQty: 4, unit: 'Bộ' }
+      ];
+
+      const backlogs = [
+        { id: 'BL-2601', craneId: 'No07', assembly: 'Gantry', faultCode: 'E-116', description: 'Mất tín hiệu dẫn hướng tự động bánh trái, cần thay cảm biến Macome GS-116.', status: 'Chờ vật tư', priority: 'Khẩn cấp', team: 'Điện', createdAt: '2026-12-26' },
+        { id: 'BL-2602', craneId: 'No04', assembly: 'Diesel/AVR/PLC', faultCode: 'E-204', description: 'Nguồn PLC Fuji NP1PS-74R sụt áp gây reset tủ điều khiển cabin.', status: 'Đang xử lý', priority: 'Cao', team: 'Điện', createdAt: '2026-12-25' },
+        { id: 'BL-2603', craneId: 'No11', assembly: 'Spreader', faultCode: 'E-308', description: 'Rò rỉ dầu thủy lực tại xy lanh khóa gù số 3 khi đóng mở Twistlock.', status: 'Mới ghi nhận', priority: 'Trung bình', team: 'Thủy lực', createdAt: '2026-12-27' },
+        { id: 'BL-2605', craneId: 'No12', assembly: 'Trolley', faultCode: '', description: 'Siết lại bu lông ray dẫn hướng xe con và vệ sinh cảm biến tiệm cận IFM.', status: 'Hoàn thành', priority: 'Thấp', team: 'Cơ khí', createdAt: '2026-12-22' }
+      ];
+
+      return {
+        theme: 'dark',
+        cranes,
+        inventory,
+        backlogs,
+        driverRequests: [
+          { id: 'YC-1001', craneId: 'No07', driverName: 'Nguyễn Văn Hùng', shift: 'Ca 1 (06h-14h)', partId: 'VT01', customPartName: '', qty: 1, priority: 'Khẩn cấp', note: 'Cẩu báo lỗi dẫn hướng lệch ray khi di chuyển bãi B3.', status: 'Chờ duyệt', createdAt: '08:15' }
+        ],
+        nextBlNum: 2606,
+        nextVtNum: 11,
+        nextDrNum: 1002
+      };
+    }
+
+    function normalizeState(raw) {
+      const def = createDefaultData();
+      if (!raw || typeof raw !== 'object') return def;
+      return {
+        theme: raw.theme || def.theme,
+        cranes: Array.isArray(raw.cranes) ? raw.cranes : def.cranes,
+        inventory: Array.isArray(raw.inventory) ? raw.inventory : [],
+        backlogs: Array.isArray(raw.backlogs) ? raw.backlogs : [],
+        driverRequests: Array.isArray(raw.driverRequests) ? raw.driverRequests : [],
+        nextBlNum: Number(raw.nextBlNum) || def.nextBlNum,
+        nextVtNum: Number(raw.nextVtNum) || def.nextVtNum,
+        nextDrNum: Number(raw.nextDrNum) || def.nextDrNum
+      };
+    }
+
+    let state = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return normalizeState(JSON.parse(raw));
+      } catch (e) {}
+      return createDefaultData();
+    })();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (!isRemoteUpdate && fbDbRef) {
+          fbDbRef.set(state).catch(() => {});
+        }
+      } catch (e) {
+        showToast('Bộ nhớ đầy!');
+      }
+    }
+
+    function updateRealtimeStatus(text, colorVar) {
+      const el = document.getElementById('rt-sync-status');
+      if (el) {
+        el.textContent = text;
+        el.style.color = colorVar || 'var(--text-muted)';
+      }
+      const badge = document.getElementById('net-status-badge');
+      if (badge) {
+        if (text.includes('🟢')) {
+          badge.className = 'badge badge-emerald';
+          badge.textContent = '● Cloud Online';
+        } else if (text.includes('🔴')) {
+          badge.className = 'badge badge-danger';
+          badge.textContent = '● Lỗi Cloud';
+        } else {
+          badge.className = 'badge badge-amber';
+          badge.textContent = '● Cục bộ';
+        }
+      }
+    }
+
+    function initFirebaseByUrl(url) {
+      if (!url || !url.startsWith('https://')) return false;
+      if (window.__fbOffline || typeof firebase === 'undefined') {
+        updateRealtimeStatus('Trạng thái: Không tải được thư viện Firebase (kiểm tra Internet)', 'var(--danger)');
+        return false;
+      }
+      try {
+        const cleanUrl = url.trim().replace(/\/+$/, '');
+        const existingApp = firebase.apps.find(a => a.name === '[DEFAULT]');
+        const activeApp = existingApp ? existingApp : firebase.initializeApp({ databaseURL: cleanUrl });
+        fbDbRef = activeApp.database().ref('rtg_ops_shared_state');
+        fbDbRef.off();
+        fbDbRef.on('value', (snap) => {
+          const remote = snap.val();
+          if (!remote) {
+            updateRealtimeStatus('Trạng thái: 🟢 Đã kết nối! Hãy bấm "Đẩy dữ liệu máy này lên Cloud" lần đầu.', 'var(--emerald)');
+            return;
+          }
+          const prevDr = lastKnownDrCount;
+          isRemoteUpdate = true;
+          state = normalizeState(remote);
+          const curPending = state.driverRequests.filter(r => r.status === 'Chờ duyệt').length;
+          lastKnownDrCount = curPending;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          applyTheme();
+          renderAll();
+          isRemoteUpdate = false;
+          updateRealtimeStatus('Trạng thái: 🟢 Đang đồng bộ Real-time (' + cleanUrl + ')', 'var(--emerald)');
+          if (prevDr !== null && curPending > prevDr) {
+            playAlertBeep();
+            showToast('🔔 Có yêu cầu vật tư mới từ Tài xế!');
+          }
+        }, () => {
+          updateRealtimeStatus('Trạng thái: 🔴 Lỗi quyền Firebase — kiểm tra Rules!', 'var(--danger)');
+        });
+        return true;
+      } catch (e) {
+        updateRealtimeStatus('Trạng thái: 🔴 Lỗi khởi tạo Firebase', 'var(--danger)');
+        return false;
+      }
+    }
+
+    function connectFirebaseRealtime() {
+      const url = (document.getElementById('cfg-firebase-url').value || '').trim();
+      if (!url.startsWith('https://')) return showToast('Vui lòng nhập đúng URL Firebase!');
+      localStorage.setItem(FB_URL_KEY, url);
+      if (initFirebaseByUrl(url)) showToast('Đã kết nối Real-time!');
+    }
+    function pushLocalToFirebase() {
+      if (!fbDbRef) return showToast('Chưa kết nối Firebase!');
+      fbDbRef.set(state).then(() => showToast('Đã đẩy dữ liệu lên Cloud!')).catch(() => showToast('Lỗi đẩy dữ liệu!'));
+    }
+    function disconnectFirebaseRealtime() {
+      if (fbDbRef) fbDbRef.off();
+      fbDbRef = null; localStorage.removeItem(FB_URL_KEY);
+      updateRealtimeStatus('Trạng thái: Đang chạy cục bộ', 'var(--amber)');
+    }
+
+    function saveTelegramConfig() {
+      const token = (document.getElementById('cfg-tg-token').value || '').trim();
+      const chatId = (document.getElementById('cfg-tg-chatid').value || '').trim();
+      localStorage.setItem(TG_KEY, JSON.stringify({ token, chatId }));
+      showToast('Đã lưu cấu hình Telegram!');
+    }
+    function sendTelegramAlert(text) {
+      try {
+        const cfg = JSON.parse(localStorage.getItem(TG_KEY) || '{}');
+        if (!cfg.token || !cfg.chatId) return;
+        fetch(`https://api.telegram.org/bot${cfg.token}/sendMessage`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: cfg.chatId, text })
+        }).catch(() => {});
+      } catch (e) {}
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+      const btn = document.getElementById('theme-btn');
+      if (btn) btn.textContent = state.theme === 'light' ? '🌙 Tối' : '☀️ Sáng';
+    }
+    function toggleTheme() { state.theme = state.theme === 'light' ? 'dark' : 'light'; saveState(); applyTheme(); renderPortHero(); }
+    function showToast(msg) {
+      const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
+      clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+    function switchTab(tab) {
+      const allowed = getCurrentAllowedTabs();
+      if (!allowed.includes(tab)) {
+        showToast('Tài khoản của bạn không có quyền truy cập mục này!');
+        tab = allowed[0];
+      }
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById(`tab-${tab}`); if (target) target.classList.add('active');
+      document.querySelectorAll('[data-tab]').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+      renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAll() {
+      populateFilters();
+      renderPortHero();
+      renderDashboard();
+      renderEquipment();
+      renderBacklog();
+      renderInventory();
+      renderDriverRequests();
+      const pendingDr = (state.driverRequests || []).filter(r => r.status === 'Chờ duyệt').length;
+      const bSide = document.getElementById('dr-badge-side');
+      if (bSide) { bSide.textContent = pendingDr; bSide.style.display = pendingDr > 0 ? 'inline-flex' : 'none'; }
+      const fbInp = document.getElementById('cfg-firebase-url');
+      if (fbInp && !fbInp.value) fbInp.value = localStorage.getItem(FB_URL_KEY) || DEFAULT_FB_URL;
+      const tg = JSON.parse(localStorage.getItem(TG_KEY) || '{}');
+      const tInp = document.getElementById('cfg-tg-token'); if (tInp && !tInp.value) tInp.value = tg.token || '';
+      const cInp = document.getElementById('cfg-tg-chatid'); if (cInp && !cInp.value) cInp.value = tg.chatId || '';
+    }
+
+    function populateFilters() {
+      const sel = document.getElementById('bl-filter-crane'); if (!sel) return;
+      const cur = sel.value || 'ALL';
+      sel.innerHTML = `<option value="ALL">Mọi cẩu RTG (No01–No15)</option>` +
+        (state.cranes || []).map(c => `<option value="${c.id}" ${cur === c.id ? 'selected' : ''}>${c.name}</option>`).join('');
+    }
+    function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function priorityBadge(p) {
+      if (p === 'Khẩn cấp') return `<span class="badge badge-danger">${p}</span>`;
+      if (p === 'Cao') return `<span class="badge badge-amber">${p}</span>`;
+      if (p === 'Trung bình') return `<span class="badge badge-info">${p}</span>`;
+      return `<span class="badge badge-muted">${p}</span>`;
+    }
+    function badgeStatus(s) {
+      if (s === 'Hoàn thành' || s === 'Online' || s === 'Đang hoạt động' || s === 'Đã cấp phát') return `<span class="badge badge-emerald">${s}</span>`;
+      if (s === 'Chờ vật tư' || s === 'Cảnh báo' || s === 'Đang xử lý' || s === 'Chờ duyệt') return `<span class="badge badge-amber">${s}</span>`;
+      if (s === 'Offline' || s === 'Dừng sự cố') return `<span class="badge badge-danger">${s}</span>`;
+      return `<span class="badge badge-info">${s}</span>`;
+    }
+
+    function renderPortHero() {
+      const isDark = (state.theme || 'dark') === 'dark';
+      document.getElementById('port-hero-art').innerHTML = `
+        <img
+          src="bg-tctt.jfif"
+          alt="Tân Cảng Cái Mép Thị Vải - TCTT"
+          style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; display:block;"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+        />
+        <svg class="port-hero-svg" viewBox="0 0 1200 340" preserveAspectRatio="xMidYMid slice" style="display:none;">
+          <rect width="1200" height="340" fill="${isDark ? '#0b1930' : '#0284c7'}"/>
+          <rect x="0" y="218" width="1200" height="58" fill="${isDark ? '#071b30' : '#0369a1'}"/>
+          <rect x="0" y="268" width="1200" height="72" fill="${isDark ? '#0f172a' : '#334155'}"/>
+          <rect x="190" y="68" width="280" height="12" fill="#f59e0b"/>
+          <line x1="204" y1="80" x2="204" y2="268" stroke="#f59e0b" stroke-width="10"/>
+          <line x1="456" y1="80" x2="456" y2="268" stroke="#f59e0b" stroke-width="10"/>
+          <rect x="296" y="56" width="44" height="14" rx="2" fill="#38bdf8"/>
+          <rect x="650" y="82" width="310" height="12" fill="#f59e0b"/>
+          <line x1="664" y1="94" x2="664" y2="268" stroke="#f59e0b" stroke-width="9"/>
+          <line x1="946" y1="94" x2="946" y2="268" stroke="#f59e0b" stroke-width="9"/>
+          <rect x="234" y="238" width="42" height="30" fill="#ef4444"/>
+          <rect x="282" y="238" width="42" height="30" fill="#2563eb"/>
+          <rect x="330" y="238" width="42" height="30" fill="#10b981"/>
+          <rect x="692" y="238" width="44" height="30" fill="#0284c7"/>
+          <rect x="742" y="238" width="44" height="30" fill="#f59e0b"/>
+        </svg>`;
+      const online = (state.cranes || []).filter(c => c.hmiStatus === 'Online').length;
+      const openBl = (state.backlogs || []).filter(b => b.status !== 'Hoàn thành').length;
+      document.getElementById('hero-status-pills').innerHTML = `
+        <span class="hero-pill">HMI Online: ${online}/15</span>
+        <span class="hero-pill">Tồn đọng mở: ${openBl}</span>
+        <span class="hero-pill">TS2060i Ready</span>`;
+    }
+
+    function renderDashboard() {
+      const cranes = state.cranes || [], backlogs = state.backlogs || [], inventory = state.inventory || [];
+      const openBl = backlogs.filter(b => b.status !== 'Hoàn thành');
+      const urgentBl = openBl.filter(b => b.priority === 'Khẩn cấp');
+      const lowStock = inventory.filter(p => p.qty <= p.minQty);
+      const onlineCranes = cranes.filter(c => c.hmiStatus === 'Online').length;
+      document.getElementById('kpi-grid').innerHTML = `
+        <div class="kpi-card emerald" onclick="switchTab('equipment')"><div class="kpi-label">HMI TS2060i Online</div><div class="kpi-value">${onlineCranes}/${cranes.length}</div><div class="kpi-sub">Đội cẩu RTG 6+1</div></div>
+        <div class="kpi-card amber" onclick="blStatusFilter='ALL'; switchTab('backlog')"><div class="kpi-label">Tồn đọng đang mở</div><div class="kpi-value">${openBl.length}</div><div class="kpi-sub">Tổng ${backlogs.length} phiếu</div></div>
+        <div class="kpi-card danger" onclick="blStatusFilter='ALL'; switchTab('backlog')"><div class="kpi-label">Ưu tiên Khẩn cấp</div><div class="kpi-value">${urgentBl.length}</div><div class="kpi-sub">Cần xử lý ngay</div></div>
+        <div class="kpi-card danger" onclick="switchTab('inventory')"><div class="kpi-label">Vật tư sắp hết</div><div class="kpi-value">${lowStock.length}</div><div class="kpi-sub">Chạm ngưỡng Min-stock</div></div>`;
+      const maxCount = Math.max(1, ...ASSEMBLIES.map(a => openBl.filter(b => b.assembly === a).length));
+      document.getElementById('assembly-chart').innerHTML = ASSEMBLIES.map(a => {
+        const cnt = openBl.filter(b => b.assembly === a).length;
+        return `<div class="bar-row"><div class="bar-meta"><span>${a}</span><span>${cnt} phiếu</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.round((cnt / maxCount) * 100)}%"></div></div></div>`;
+      }).join('');
+      const attn = cranes.filter(c => c.hmiStatus !== 'Online' || (c.regs && c.regs.u105));
+      document.getElementById('attention-cranes').innerHTML = attn.length ? attn.map(c => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-bottom:1px dashed var(--border);">
+          <div><b>${c.name}</b> <span class="ip-mono" onclick="openHmiBridge('${c.id}')">${c.ip}</span><div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${escapeHtml(c.faultText || c.opStatus)}</div></div>
+          <button class="btn btn-outline btn-sm" onclick="openHmiBridge('${c.id}')">Mở HMI</button>
+        </div>`).join('') : '<div class="empty" style="margin-top:10px;">Toàn bộ 15 cẩu đang ổn định.</div>';
+      document.getElementById('dash-low-stock').innerHTML = lowStock.length ? lowStock.map(p => `
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div><div style="font-weight:700; font-size:13.5px;">${escapeHtml(p.name)}</div><div style="font-size:12px; color:var(--text-muted);">Part No: <b>${escapeHtml(p.partNo)}</b> • ${escapeHtml(p.location)}</div></div>
+          <div class="inv-qty low"><div style="font-size:18px; font-weight:800;">${p.qty}</div><div style="font-size:10px;">Min ${p.minQty} ${escapeHtml(p.unit)}</div></div>
+        </div>`).join('') : '<div class="empty">Không có vật tư dưới ngưỡng Min-stock.</div>';
+    }
+
+    function renderEquipment() {
+      document.getElementById('fleet-grid').innerHTML = (state.cranes || []).map(c => {
+        const cls = c.hmiStatus === 'Online' ? 'online' : (c.hmiStatus === 'Cảnh báo' ? 'warn' : 'offline');
+        const openCnt = (state.backlogs || []).filter(b => b.craneId === c.id && b.status !== 'Hoàn thành').length;
+        return `
+          <div class="crane-card ${cls}">
+            <div class="crane-top"><div class="crane-code">${c.name}</div>${badgeStatus(c.hmiStatus)}</div>
+            <div><span class="ip-mono" onclick="openHmiBridge('${c.id}')" title="Bấm để sửa IP HMI">${c.ip} ✏️</span></div>
+            <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(c.opStatus)} • <b>${openCnt}</b> tồn đọng mở</div>
+            <div style="display:flex; gap:6px; margin-top:auto;">
+              <button class="btn btn-primary btn-sm" style="flex:1;" onclick="openHmiBridge('${c.id}')">Liên kết HMI</button>
+              <button class="btn btn-outline btn-sm" onclick="showToast('Đang ping ${c.ip}...')">Ping</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+    function pingAllCranes() { showToast('Đã gửi lệnh quét LAN tới 15 màn hình TS2060i!'); }
+
+    function buildRtgSvg(c) {
+      const r = c.regs || { u100: 1, u101: 50, u102: 1, u103: 100, u104: '0', u105: 0 };
+      const tx = 36 + r.u100 * 36, hh = 26 + Math.round((100 - r.u101) * 0.72);
+      return `
+        <svg viewBox="0 0 320 155" width="100%" style="display:block; background:#0b1220; border-radius:8px; border:1px solid #334155;">
+          <text x="10" y="16" fill="#38bdf8" font-size="10" font-family="monospace">${c.name} • 6+1</text>
+          <text x="235" y="16" fill="${r.u105 ? '#ef4444' : '#10b981'}" font-size="10" font-weight="bold" font-family="monospace">${r.u105 ? 'ALARM!' : 'NORMAL'}</text>
+          <rect x="18" y="30" width="284" height="7" fill="#f59e0b"/>
+          <rect x="22" y="37" width="8" height="106" fill="#d97706"/>
+          <rect x="290" y="37" width="8" height="106" fill="#d97706"/>
+          <rect x="${tx - 14}" y="24" width="28" height="8" rx="2" fill="#38bdf8"/>
+          <line x1="${tx - 7}" y1="32" x2="${tx - 7}" y2="${32 + hh}" stroke="#e2e8f0" stroke-width="1.5"/>
+          <line x1="${tx + 7}" y1="32" x2="${tx + 7}" y2="${32 + hh}" stroke="#e2e8f0" stroke-width="1.5"/>
+          <rect x="${tx - 16}" y="${32 + hh}" width="32" height="7" rx="1" fill="${r.u102 ? '#10b981' : '#f59e0b'}"/>
+        </svg>`;
+    }
+
+    function openHmiBridge(craneId, tab = null) {
+      const c = (state.cranes || []).find(x => x.id === craneId); if (!c) return;
+      if (tab) currentHmiTab = tab;
+      const r = c.regs || { u100: 1, u101: 50, u102: 1, u103: 100, u104: '0', u105: 0 };
+      openModal(`
+        <div class="modal-head"><h3 class="modal-title">Liên kết HMI TS2060i — ${c.name}</h3><button class="close-btn" onclick="closeModal()">×</button></div>
+        <div class="modal-tabs">
+          <button class="modal-tab-btn ${currentHmiTab === 'sim' ? 'active' : ''}" onclick="openHmiBridge('${c.id}', 'sim')">Mô phỏng TS2060i</button>
+          <button class="modal-tab-btn ${currentHmiTab === 'vnc' ? 'active' : ''}" onclick="openHmiBridge('${c.id}', 'vnc')">Xem VNC</button>
+        </div>
+        ${currentHmiTab === 'sim' ? `
+          <div class="hmi-screen-wrap">
+            <div class="hmi-bezel-label"><span>MONITOUCH TS2060i</span><span>${c.ip}:${c.vncPort || 5900}</span></div>
+            ${buildRtgSvg(c)}
+            <div class="reg-grid">
+              <div class="reg-cell"><span>$u100 Trolley</span>Hàng ${r.u100}</div>
+              <div class="reg-cell"><span>$u101 Hoist</span>${r.u101}%</div>
+              <div class="reg-cell"><span>$u102 Lock</span>${r.u102 ? 'KHÓA' : 'MỞ'}</div>
+              <div class="reg-cell"><span>$u103 Move</span>${r.u103}</div>
+              <div class="reg-cell"><span>$u104 Lỗi</span>${r.u104}</div>
+              <div class="reg-cell"><span>$u105 Alarm</span>${r.u105 ? 'BẬT' : 'TẮT'}</div>
+            </div>
+          </div>
+        ` : `
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px;">
+            <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:8px;">
+              <b>Cách 1 — Mở bằng TightVNC Viewer trên máy:</b> Tự copy <code class="inline">${c.ip}:${c.vncPort || 5900}</code> và gọi phần mềm TightVNC.
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+              <button type="button" class="btn btn-amber btn-sm" style="flex:1;" onclick="openTightVnc('${c.ip}', ${c.vncPort || 5900})">🖥️ Mở TightVNC &amp; Copy IP</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="copyTextFallback('${c.ip}:${c.vncPort || 5900}')">📋 Copy IP:Port</button>
+            </div>
+            <button type="button" class="btn btn-outline btn-block btn-sm" onclick="downloadVncRegFile()">⚙️ Tải file .reg (bật tự mở TightVNC trên Windows)</button>
+          </div>
+
+          <div style="background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:12px;">
+            <div style="font-size:12.5px; color:var(--text-muted); margin-bottom:6px;">
+              <b>Cách 2 — Xem trực tiếp ngay trong App (qua noVNC):</b> Nhập địa chỉ máy tính trung gian chạy <code class="inline">websockify</code> trong mạng LAN cảng.
+            </div>
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+              <input id="novnc-host-input" class="input" placeholder="VD: http://192.168.1.50:6080" value="${escapeHtml(localStorage.getItem('rtg_novnc_base_v1') || '')}" />
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveAndLoadNoVnc('${c.ip}', ${c.vncPort || 5900})">Xem ngay</button>
+            </div>
+            <div id="novnc-frame-wrap"></div>
+          </div>
+        `}
+        <form onsubmit="saveCraneIp(event, '${c.id}')" style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);">
+          <div class="form-row-3">
+            <div class="form-group"><label class="form-label">Địa chỉ IP HMI</label><input name="ip" class="input" value="${escapeHtml(c.ip)}" required /></div>
+            <div class="form-group"><label class="form-label">Cổng VNC</label><input name="vncPort" type="number" class="input" value="${c.vncPort || 5900}" required /></div>
+            <div class="form-group"><label class="form-label">Trạng thái</label><select name="hmiStatus" class="select"><option ${c.hmiStatus==='Online'?'selected':''}>Online</option><option ${c.hmiStatus==='Cảnh báo'?'selected':''}>Cảnh báo</option><option ${c.hmiStatus==='Offline'?'selected':''}>Offline</option></select></div>
+          </div>
+          <button type="submit" class="btn btn-emerald btn-block btn-sm">💾 Lưu IP HMI &amp; Đồng bộ</button>
+        </form>
+      `);
+    }
+
+    function saveCraneIp(e, craneId) {
+      e.preventDefault();
+      const c = (state.cranes || []).find(x => x.id === craneId); if (!c) return;
+      const fd = new FormData(e.target);
+      c.ip = (fd.get('ip') || '').trim();
+      c.vncPort = parseInt(fd.get('vncPort'), 10) || 5900;
+      c.hmiStatus = fd.get('hmiStatus') || 'Online';
+      saveState(); renderAll(); closeModal(); showToast(`Đã cập nhật IP HMI ${c.name}: ${c.ip}`);
+    }
+
+    function copyTextFallback(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Đã copy: ' + text);
+      } catch (e) {
+        showToast('Không thể copy tự động, hãy bôi đen: ' + text);
+      }
+    }
+
+    function openTightVnc(ip, port) {
+      const target = `${ip}:${port || 5900}`;
+      copyTextFallback(target);
+      const a = document.createElement('a');
+      a.href = `vnc://${target}`;
+      a.click();
+    }
+
+    function downloadVncRegFile() {
+      const reg = [
+        'Windows Registry Editor Version 5.00',
+        '',
+        '[HKEY_CLASSES_ROOT\\vnc]',
+        '@="URL:VNC Protocol"',
+        '"URL Protocol"=""',
+        '',
+        '[HKEY_CLASSES_ROOT\\vnc\\shell]',
+        '',
+        '[HKEY_CLASSES_ROOT\\vnc\\shell\\open]',
+        '',
+        '[HKEY_CLASSES_ROOT\\vnc\\shell\\open\\command]',
+        '@="\\"C:\\\\Program Files\\\\TightVNC\\\\tvnviewer.exe\\" %1"'
+      ].join('\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([reg], { type: 'text/plain;charset=utf-8' }));
+      a.download = 'enable_tightvnc_url.reg';
+      a.click();
+      showToast('Đã tải enable_tightvnc_url.reg — nhấp đúp để kích hoạt!');
+    }
+
+    function saveAndLoadNoVnc(ip, port) {
+      const inp = document.getElementById('novnc-host-input');
+      const base = (inp ? inp.value : '').trim().replace(/\/+$/, '');
+      if (!base) return showToast('Vui lòng nhập địa chỉ máy chủ noVNC (VD: http://192.168.1.50:6080)');
+      localStorage.setItem('rtg_novnc_base_v1', base);
+      const url = `${base}/vnc.html?host=${encodeURIComponent(ip)}&port=${encodeURIComponent(port || 5900)}&autoconnect=true&resize=scale`;
+      const wrap = document.getElementById('novnc-frame-wrap');
+      if (wrap) {
+        wrap.innerHTML = `<iframe src="${url}" style="width:100%; height:360px; border:1px solid var(--border); border-radius:10px; background:#020617;" allowfullscreen></iframe>`;
+      }
+      showToast('Đang tải luồng noVNC...');
+    }
+function selectBlCraneZone(id) { document.getElementById('bl-filter-crane').value = id; renderBacklog(); }
+    const BL_HEADERS = ['Thiết bị (RTG)','Nội dung hư hỏng / Tình trạng thiết bị','Ngày kiểm tra','Nhân sự','Tình trạng xử lý / Phương án','Mã vật tư / Ghi chú','Trạng thái'];
+    let blColFilters = {};
+    const blTeam = t => ({ 'Cơ khí':'Máy', 'Thủy lực':'Cơ Khí' }[t] || t || '');
+    const blNorm = v => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/\s+/g,' ').trim();
+    const blCells = b => [b.craneId, b.description || '', b.createdAt || '', b.staff || (b.team ? 'Tổ ' + blTeam(b.team) : ''), b.actionPlan || '', b.materialNote || b.faultCode || '', b.status || STATUSES[0]];
+    function renderBacklog() {
+      const cf = document.getElementById('bl-filter-crane').value;
+      const pf = document.getElementById('bl-filter-priority').value;
+      const tf = document.getElementById('bl-filter-team').value;
+      const backlogs = state.backlogs || [];
+      const openAll = backlogs.filter(b => b.status !== 'Hoàn thành').length;
+      document.getElementById('bl-zone-grid').innerHTML =
+        `<div class="zone-card ${cf === 'ALL' ? 'active' : ''}" onclick="selectBlCraneZone('ALL')"><div class="zone-code">TẤT CẢ</div><div class="zone-count">${openAll} mở</div></div>` +
+        (state.cranes || []).map(c => {
+          const open = backlogs.filter(b => b.craneId === c.id && b.status !== 'Hoàn thành');
+          const urg = open.some(b => b.priority === 'Khẩn cấp');
+          return `<div class="zone-card ${urg ? 'has-urgent' : (open.length ? 'has-open' : '')} ${cf === c.id ? 'active' : ''}" onclick="selectBlCraneZone('${c.id}')"><span class="zone-dot"></span><div class="zone-code">${c.id}</div><div class="zone-count">${open.length} mở</div></div>`;
+        }).join('');
+      document.getElementById('zone-selected-label').textContent = cf === 'ALL' ? 'Đang xem: Tất cả 15 cẩu' : `Đang xem phân khu: RTG ${cf}`;
+      document.getElementById('bl-status-chips').innerHTML = ['ALL', ...STATUSES].map(s =>
+        `<button class="chip ${blStatusFilter === s ? 'active' : ''}" onclick="blStatusFilter='${s}'; renderBacklog()">${s === 'ALL' ? 'Tất cả' : s}</button>`
+      ).join('');
+      const q = blNorm(document.getElementById('bl-search').value);
+      const list = backlogs.filter(b => {
+        const c = blCells(b);
+        return (blStatusFilter === 'ALL' || b.status === blStatusFilter) && (cf === 'ALL' || b.craneId === cf)
+          && (pf === 'ALL' || b.priority === pf) && (tf === 'ALL' || blTeam(b.team) === tf)
+          && (!q || blNorm(c.join(' ')).includes(q))
+          && Object.entries(blColFilters).every(([i, ok]) => ok.includes(String(c[i] || '(Trống)')));
+      });
+      document.getElementById('bl-count').textContent = `Hiển thị ${list.length} / ${backlogs.length} phiếu`;
+      const th = BL_HEADERS.map((h, i) => `<th>${h}<button type="button" class="xl-filter-btn ${blColFilters[i] ? 'active' : ''}" onclick="openBlFilter(${i}, this, event)">▾</button></th>`).join('');
+      const rows = list.map((b, n) => `<tr class="${b.status === 'Hoàn thành' ? 'ok' : b.priority === 'Khẩn cấp' ? 'urgent' : ''}" onclick="openBacklogDetail('${b.id}')"><td>${n + 1}</td>${blCells(b).map((v, i) => `<td>${i === 0 ? `<span class="badge badge-info">${escapeHtml(v)}</span>` : i === 6 ? badgeStatus(escapeHtml(v)) : escapeHtml(v)}</td>`).join('')}</tr>`).join('');
+      document.getElementById('backlog-list').innerHTML = `<div class="bl-wrap"><table class="bl-table"><thead><tr><th>STT</th>${th}</tr></thead><tbody>${rows || '<tr><td colspan="8">Không có phiếu tồn đọng phù hợp.</td></tr>'}</tbody></table></div>`;
+    }
+ 
+    function openBlFilter(i, btn, e) {
+      e.stopPropagation();
+      const pop = document.getElementById('xl-filter-popover');
+      const vals = [...new Set((state.backlogs || []).map(b => String(blCells(b)[i] || '(Trống)')))].sort((a, b) => a.localeCompare(b, 'vi'));
+      pop.innerHTML = `<b>Lọc: ${BL_HEADERS[i]}</b><div class="xl-filter-list">${vals.map(v => `<label class="xl-filter-item"><input type="checkbox" value="${escapeHtml(v)}" ${!blColFilters[i] || blColFilters[i].includes(v) ? 'checked' : ''}><span class="xl-filter-item-text">${escapeHtml(v)}</span></label>`).join('')}</div>
+        <div style="display:flex;gap:6px"><button class="btn btn-primary btn-sm" onclick="applyBlFilter(${i})">OK</button><button class="btn btn-outline btn-sm" onclick="delete blColFilters[${i}]; closeXlFilterPopover(); renderBacklog()">Bỏ lọc</button></div>`;
+      const r = btn.getBoundingClientRect();
+      pop.classList.add('open');
+      pop.style.left = Math.max(10, Math.min(r.left, innerWidth - 290)) + 'px';
+      pop.style.top = Math.max(10, Math.min(r.bottom + 6, innerHeight - 340)) + 'px';
+    }
+    function applyBlFilter(i) {
+      const all = [...document.querySelectorAll('#xl-filter-popover input')], on = all.filter(x => x.checked).map(x => x.value);
+      if (on.length === all.length) delete blColFilters[i]; else blColFilters[i] = on;
+      closeXlFilterPopover(); renderBacklog();
+    }
+ 
+    function importBacklogExcel(e) {
+      const input = e.target, file = input.files[0]; if (!file) return;
+      if (typeof XLSX === 'undefined') { showToast('Cần mạng để đọc Excel!'); input.value = ''; return; }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array', cellDates: true });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+          const hi = rows.slice(0, 25).findIndex(r => { const l = r.map(blNorm).join(' '); return l.includes('thiet bi') && /noi dung|hu hong|tinh trang/.test(l); });
+          if (hi < 0) return showToast('Không thấy dòng tiêu đề "Thiết bị / Nội dung hư hỏng"!');
+          const hd = rows[hi].map(blNorm);
+          const col = (...k) => hd.findIndex(h => k.some(x => h.includes(x)));
+          const ix = [col('thiet bi (', 'thiet bi', 'rtg'), col('noi dung', 'hu hong'), col('ngay'), col('nhan su', 'nguoi thuc hien'), col('tinh trang xu ly', 'phuong an', 'xu ly'), col('ma vat tu', 'ghi chu', 'vat tu'), col('trang thai')];
+          let skipped = 0; const items = [];
+          rows.slice(hi + 1).forEach(r => {
+            const [crane, desc, date, staff, plan, note, st] = ix.map(i => {
+              const v = i < 0 ? '' : r[i] ?? '';
+              return v instanceof Date ? new Date(v.getTime() + 432e5).toISOString().slice(0, 10) : String(v).trim();
+            });
+            if (!desc && !plan) return;
+            const craneId = detectCraneCodeFromText(crane) || detectCraneCodeFromText(desc);
+            if (!craneId) { skipped++; return; }
+            const old = (state.backlogs || []).find(b => b.craneId === craneId && b.description === desc) || {};
+            const p = blNorm(plan);
+            items.push({ assembly: ASSEMBLIES[0], team: TEAMS[0], priority: 'Trung bình', faultCode: '', ...old,
+              craneId, description: desc, createdAt: date, staff, actionPlan: plan, materialNote: note,
+              status: STATUSES.find(s => blNorm(s) === blNorm(st)) || (/hoan thanh|xong/.test(p) && !/chua/.test(p) ? 'Hoàn thành' : STATUSES[0]) });
+          });
+          if (!items.length) return showToast('Không có dòng hợp lệ!');
+          if (!confirm(`THAY THẾ ${(state.backlogs || []).length} phiếu hiện có bằng ${items.length} dòng trong file?` + (skipped ? `\nBỏ qua ${skipped} dòng không nhận ra số cẩu.` : ''))) return;
+          state.backlogs = items.map(x => ({ ...x, id: `BL-${state.nextBlNum++}` }));
+          blColFilters = {}; saveState(); renderAll(); showToast(`Đã nhập ${items.length} phiếu`);
+        } catch (err) { showToast('Lỗi đọc Excel!'); }
+        finally { input.value = ''; }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+    function exportBacklogExcel() {
+      if (typeof XLSX === 'undefined') return showToast('Cần mạng để xuất Excel!');
+      const ws = XLSX.utils.aoa_to_sheet([['STT', ...BL_HEADERS], ...(state.backlogs || []).map((b, i) => [i + 1, ...blCells(b)])]);
+      ws['!cols'] = [5, 12, 55, 14, 18, 35, 22, 16].map(wch => ({ wch }));
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'TonDong');
+      XLSX.writeFile(wb, 'Ton_Dong_RTG.xlsx');
+    }
+ 
+    function openBacklogFormModal(preset = {}) {
+      const today = new Date().toISOString().slice(0, 10);
+      openModal(`
+        <div class="modal-head"><h3 class="modal-title">Tạo phiếu tồn đọng mới</h3><button class="close-btn" onclick="closeModal()">×</button></div>
+        <form onsubmit="submitBacklog(event)">
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label">Mã cẩu RTG</label><select name="craneId" class="select">${(state.cranes || []).map(c => `<option value="${c.id}" ${preset.craneId === c.id ? 'selected' : ''}>${c.name}</option>`).join('')}</select></div>
+            <div class="form-group"><label class="form-label">Mức ưu tiên</label><select name="priority" class="select">${PRIORITIES.map(p => `<option value="${p}">${p}</option>`).join('')}</select></div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label">Cụm thiết bị</label><select name="assembly" class="select">${ASSEMBLIES.map(a => `<option value="${a}">${a}</option>`).join('')}</select></div>
+            <div class="form-group"><label class="form-label">Tổ phụ trách</label><select name="team" class="select">${TEAMS.map(t => `<option value="${t}">Tổ ${t}</option>`).join('')}</select></div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label">Mã lỗi HMI</label><input name="faultCode" class="input" value="${escapeHtml(preset.faultCode || '')}" /></div>
+            <div class="form-group"><label class="form-label">Ngày ghi nhận</label><input type="date" name="createdAt" class="input" value="${today}" /></div>
+          </div>
+          <div class="form-group"><label class="form-label">Mô tả lỗi *</label><textarea name="description" class="textarea" rows="3" required>${escapeHtml(preset.description || '')}</textarea></div>
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label">Nhân sự</label><input name="staff" class="input"></div>
+            <div class="form-group"><label class="form-label">Mã vật tư / Ghi chú</label><input name="materialNote" class="input"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Tình trạng xử lý / Phương án</label><input name="actionPlan" class="input"></div>
+          <button type="submit" class="btn btn-primary btn-block">Lưu phiếu tồn đọng</button>
+        </form>`);
+    }
+    function submitBacklog(e) {
+      e.preventDefault(); const fd = new FormData(e.target);
+      state.backlogs.unshift({ id: `BL-${state.nextBlNum++}`, craneId: fd.get('craneId'), assembly: fd.get('assembly'), faultCode: fd.get('faultCode').trim(), description: fd.get('description').trim(), status: 'Mới ghi nhận', priority: fd.get('priority'), team: fd.get('team'), createdAt: fd.get('createdAt'), staff: fd.get('staff').trim(), materialNote: fd.get('materialNote').trim(), actionPlan: fd.get('actionPlan').trim() });
+      saveState(); closeModal(); switchTab('backlog'); showToast('Đã tạo phiếu tồn đọng mới!');
+    }
+    function openBacklogDetail(id) {
+      const b = (state.backlogs || []).find(x => x.id === id); if (!b) return;
+      const field = (n, label, v) => `<div class="form-group"><label class="form-label">${label}</label><input name="${n}" class="input" value="${escapeHtml(v || '')}"></div>`;
+      openModal(`
+        <div class="modal-head"><h3 class="modal-title">${b.id} — ${escapeHtml(b.craneId)}</h3><button class="close-btn" onclick="closeModal()">×</button></div>
+        <form onsubmit="saveBlDetail(event, '${b.id}')">
+          ${field('description', 'Nội dung hư hỏng', b.description)}
+          ${field('staff', 'Nhân sự', b.staff)}
+          ${field('actionPlan', 'Tình trạng xử lý / Phương án', b.actionPlan)}
+          ${field('materialNote', 'Mã vật tư / Ghi chú', b.materialNote || b.faultCode)}
+          <div class="form-group"><label class="form-label">Trạng thái</label><select name="status" class="select">${STATUSES.map(s => `<option ${b.status === s ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+          <div style="display:flex;gap:8px"><button type="button" class="btn btn-danger btn-sm" onclick="deleteBl('${b.id}')">Xóa</button><button class="btn btn-primary btn-block">Lưu</button></div>
+        </form>`);
+    }
+    function saveBlDetail(e, id) {
+      e.preventDefault();
+      const b = state.backlogs.find(x => x.id === id); if (!b) return;
+      Object.assign(b, Object.fromEntries(new FormData(e.target)));
+      saveState(); closeModal(); renderAll(); showToast('Đã lưu phiếu');
+    }
+    function deleteBl(id) {
+      if (!confirm('Xóa phiếu ' + id + '?')) return;
+      state.backlogs = state.backlogs.filter(x => x.id !== id);
+      saveState(); closeModal(); renderAll(); showToast('Đã xóa');
+    }
+ 
+
+    function detectCraneCodeFromText(text) {
+      const normalized = String(text || '').toUpperCase().replace(/[^A-Z0-9]/g, ' ');
+      const m = normalized.match(/(?:RTG|NO|C|CRANE)?\s*0*([1-9]|1[0-5])\b/);
+      if (m) return 'No' + String(parseInt(m[1], 10)).padStart(2, '0');
+      return null;
+    }
+
+    function openImageScanModal() {
+      openModal(`
+        <div class="modal-head"><h3 class="modal-title">📷 Quét số cẩu NO.01–NO.15</h3><button class="close-btn" onclick="closeModal()">×</button></div>
+        <p style="font-size:12.5px;color:var(--text-muted);margin-top:0;">Chụp thẳng, gần, để chữ <b>NO.xx</b> nằm giữa và chiếm khoảng nửa khung hình.</p>
+        <div class="form-row-2">
+          <label class="btn btn-primary">📸 Chụp ảnh<input type="file" accept="image/*" capture="environment" style="display:none" onchange="handleScanCraneImage(event)"></label>
+          <label class="btn btn-outline">🖼️ Chọn ảnh<input type="file" accept="image/*" style="display:none" onchange="handleScanCraneImage(event)"></label>
+        </div>
+        <img id="scan-img-preview" style="display:none;width:100%;max-height:220px;object-fit:contain;margin:10px 0;">
+        <div id="scan-ocr-status" style="text-align:center;padding:10px;font-size:13px;">Sẵn sàng</div>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">${(state.cranes || []).map(c => `<button class="btn btn-outline btn-sm" onclick="goToCraneBacklog('${c.id}')">${c.id}</button>`).join('')}</div>`);
+    }
+ 
+    function goToCraneBacklog(code) {
+      closeModal();
+      switchTab('backlog');
+      blStatusFilter = 'ALL'; blColFilters = {};
+      document.getElementById('bl-filter-priority').value = 'ALL';
+      document.getElementById('bl-filter-team').value = 'ALL';
+      document.getElementById('bl-search').value = '';
+      selectBlCraneZone(code);
+      showToast(`Tồn đọng của cẩu ${code}`);
+    }
+ 
+    // Chỉ nhận đúng dạng NO.01 – NO.15 (bắt buộc đủ 2 chữ số)
+    function detectCraneFromOcr(text) {
+      const found = String(text || '').toUpperCase().matchAll(/N\s*[O0]\s*[.,:\-·]?\s*([O0]\s?[1-9]|1\s?[0-5])(?![0-9])/g);
+      return [...new Set([...found].map(m => 'No' + m[1].replace(/\s/g, '').replace('O', '0')))];
+    }
+ 
+    // Cắt vùng giữa ảnh, chuyển xám, nhị phân hóa theo ngưỡng Otsu
+    function prepareOcrImage(img, ratio, invert) {
+      const sw = img.width * ratio, sh = img.height * ratio;
+      const k = 1400 / Math.max(sw, sh);
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(sw * k); cv.height = Math.round(sh * k);
+      const ctx = cv.getContext('2d');
+      ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, 0, 0, cv.width, cv.height);
+      const data = ctx.getImageData(0, 0, cv.width, cv.height), d = data.data;
+      const hist = new Array(256).fill(0);
+      let sum = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const g = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+        d[i] = g; hist[g]++; sum += g;
+      }
+      const total = d.length / 4;
+      let wB = 0, sumB = 0, best = 0, th = 127;
+      for (let t = 0; t < 256; t++) {
+        wB += hist[t]; sumB += t * hist[t];
+        if (!wB || wB === total) continue;
+        const diff = sumB / wB - (sum - sumB) / (total - wB);
+        const score = wB * (total - wB) * diff * diff;
+        if (score > best) { best = score; th = t; }
+      }
+      for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = ((d[i] > th) !== invert) ? 255 : 0;
+      ctx.putImageData(data, 0, 0);
+      return cv;
+    }
+ 
+    async function handleScanCraneImage(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const preview = document.getElementById('scan-img-preview');
+      const status = document.getElementById('scan-ocr-status');
+      if (typeof Tesseract === 'undefined') { status.textContent = '⚠️ Chưa tải được OCR (cần mạng). Hãy chạm chọn cẩu bên dưới.'; return; }
+      let worker;
+      try {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = 'block';
+        await preview.decode();
+        status.textContent = '🔍 Đang khởi động OCR...';
+        worker = await Tesseract.createWorker('eng');
+        const votes = {};
+        const ratios = [1, 0.7, 0.45], modes = ['11', '6'];
+        let step = 0;
+        scan: for (const psm of modes) {
+          await worker.setParameters({ tessedit_char_whitelist: 'NOo.0123456789', tessedit_pageseg_mode: psm });
+          for (const ratio of ratios) for (const invert of [false, true]) {
+            if (!status.isConnected) return; // đã đóng hộp quét
+            status.textContent = `🔍 Đang quét ${++step}/12...`;
+            const res = await worker.recognize(prepareOcrImage(preview, ratio, invert));
+            detectCraneFromOcr(res.data.text).forEach(c => votes[c] = (votes[c] || 0) + 1);
+            const r = Object.entries(votes).sort((a, b) => b[1] - a[1]);
+            if (r.length && r[0][1] >= 3 && r[0][1] - (r[1]?.[1] || 0) >= 2) break scan;
+          }
+        }
+        if (!status.isConnected) return;
+        const rank = Object.entries(votes).sort((a, b) => b[1] - a[1]);
+        // Tự chuyển khi đọc trùng ít nhất 3 lần và không bị mã khác cạnh tranh
+        if (rank.length && rank[0][1] >= 3 && rank[0][1] - (rank[1]?.[1] || 0) >= 2) return goToCraneBacklog(rank[0][0]);
+        status.innerHTML = rank.length
+          ? 'Chưa chắc chắn, xác nhận đúng cẩu:<br>' + rank.slice(0, 3).map(([c]) => `<button class="btn btn-amber btn-sm" style="margin:6px 3px 0" onclick="goToCraneBacklog('${c}')">${c}</button>`).join('')
+          : '⚠️ Không đọc được NO.xx. Chụp lại gần hơn hoặc chạm chọn cẩu bên dưới.';
+      } catch (err) {
+        status.textContent = '🔴 Lỗi quét ảnh. Hãy thử lại hoặc chạm chọn cẩu bên dưới.';
+      } finally {
+        if (worker) await worker.terminate();
+      }
+    }
+ 
+ 
+
+        let invViewMode = 'table';
+    let invExcelFilters = {};
+    let activeXlFilterCol = null;
+
+    const INV_COL_DEFS = [
+      { key: 'kho', label: 'Mã Kho', get: p => String(p.kho || p.location || 'Kho').trim() },
+      { key: 'partNo', label: 'Mã Hàng', get: p => String(p.partNo || '').trim() },
+      { key: 'name', label: 'Tên Hàng', get: p => String(p.name || '').trim() }
+    ];
+
+    function getInvColVal(p, key) {
+      const def = INV_COL_DEFS.find(d => d.key === key);
+      const val = def ? def.get(p) : '';
+      return val === '' ? '(Trống)' : val;
+    }
+
+    function clearInvColFilters() {
+      invExcelFilters = {};
+      closeXlFilterPopover();
+      const s = document.getElementById('inv-search'); if (s) s.value = '';
+      renderInventory();
+    }
+
+    function closeXlFilterPopover() {
+      const pop = document.getElementById('xl-filter-popover');
+      if (pop) pop.classList.remove('open');
+      activeXlFilterCol = null;
+    }
+
+    function openXlFilterPopover(colKey, btnEl, event) {
+      if (event) event.stopPropagation();
+      const pop = document.getElementById('xl-filter-popover');
+      if (!pop) return;
+      if (activeXlFilterCol === colKey && pop.classList.contains('open')) {
+        closeXlFilterPopover();
+        return;
+      }
+      activeXlFilterCol = colKey;
+      const def = INV_COL_DEFS.find(d => d.key === colKey);
+      if (!def) return;
+
+      const countMap = new Map();
+      (state.inventory || []).forEach(p => {
+        const v = getInvColVal(p, colKey);
+        countMap.set(v, (countMap.get(v) || 0) + 1);
+      });
+      const values = [...countMap.keys()].sort((a, b) => {
+        if (a === '(Trống)') return 1;
+        if (b === '(Trống)') return -1;
+        return a.localeCompare(b, 'vi');
+      });
+
+      const currentSelected = invExcelFilters[colKey] ? new Set(invExcelFilters[colKey]) : null;
+      const isChecked = (v) => currentSelected ? currentSelected.has(v) : true;
+
+      pop.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <b style="font-size:12.5px;">Lọc: ${escapeHtml(def.label)}</b>
+          <button type="button" onclick="closeXlFilterPopover()" style="border:none; background:transparent; color:var(--text-muted); font-size:16px; cursor:pointer;">×</button>
+        </div>
+        <input id="xl-pop-search" class="input" style="padding:6px 9px; font-size:12px; min-height:32px; margin-bottom:6px;" placeholder="Tìm trong danh sách..." oninput="filterXlPopoverList(this.value)" />
+        <label class="xl-filter-item" style="border-bottom:1px solid var(--border); padding-bottom:6px; margin-bottom:4px; font-weight:700;">
+          <input type="checkbox" id="xl-pop-select-all" ${currentSelected ? '' : 'checked'} onchange="toggleAllXlPopover(this.checked)" />
+          <span>(Chọn tất cả)</span>
+        </label>
+        <div class="xl-filter-list" id="xl-pop-list">
+          ${values.map(v => `
+            <label class="xl-filter-item" data-val="${escapeHtml(v.toLowerCase())}">
+              <input type="checkbox" class="xl-pop-cb" value="${escapeHtml(v)}" ${isChecked(v) ? 'checked' : ''} />
+              <span class="xl-filter-item-text" title="${escapeHtml(v)}">${escapeHtml(v)}</span>
+              <span class="xl-filter-item-cnt">${countMap.get(v)}</span>
+            </label>
+          `).join('')}
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="applyXlFilter('${colKey}')">OK</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearSingleXlFilter('${colKey}')">Bỏ lọc</button>
+        </div>
+      `;
+
+      const rect = btnEl.getBoundingClientRect();
+      pop.classList.add('open');
+      const popW = 256;
+      let left = rect.left;
+      if (left + popW > window.innerWidth - 10) left = Math.max(10, window.innerWidth - popW - 10);
+      let top = rect.bottom + 6;
+      if (top + 340 > window.innerHeight) top = Math.max(10, rect.top - 340);
+      pop.style.left = left + 'px';
+      pop.style.top = top + 'px';
+
+      const srch = document.getElementById('xl-pop-search');
+      if (srch) setTimeout(() => srch.focus(), 30);
+    }
+
+    function filterXlPopoverList(q) {
+      const needle = String(q || '').toLowerCase().trim();
+      document.querySelectorAll('#xl-pop-list .xl-filter-item').forEach(el => {
+        const val = el.getAttribute('data-val') || '';
+        el.style.display = (!needle || val.includes(needle)) ? 'flex' : 'none';
+      });
+    }
+
+    function toggleAllXlPopover(checked) {
+      document.querySelectorAll('#xl-pop-list .xl-filter-item').forEach(el => {
+        if (el.style.display === 'none') return;
+        const cb = el.querySelector('.xl-pop-cb');
+        if (cb) cb.checked = checked;
+      });
+    }
+
+    function applyXlFilter(colKey) {
+      const allCbs = [...document.querySelectorAll('#xl-pop-list .xl-pop-cb')];
+      const checkedVals = allCbs.filter(cb => cb.checked).map(cb => cb.value);
+      if (checkedVals.length === allCbs.length) delete invExcelFilters[colKey];
+      else invExcelFilters[colKey] = checkedVals;
+      closeXlFilterPopover();
+      renderInventory();
+    }
+
+    function clearSingleXlFilter(colKey) {
+      delete invExcelFilters[colKey];
+      closeXlFilterPopover();
+      renderInventory();
+    }
+
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('xl-filter-popover');
+      if (pop && pop.classList.contains('open') && !pop.contains(e.target) && !e.target.closest('.xl-filter-btn')) {
+        closeXlFilterPopover();
+      }
+    });
+
+    function getFilteredInventory() {
+      const q = (document.getElementById('inv-search')?.value || '').toLowerCase().trim();
+      return (state.inventory || []).filter(p => {
+        const kho = (p.kho || p.location || 'Kho').trim();
+        const note = (p.note || '').trim();
+        const hay = `${p.name || ''} ${p.partNo || ''} ${kho} ${note}`.toLowerCase();
+        const matchQ = !q || hay.includes(q);
+        const matchCols = Object.keys(invExcelFilters).every(key => {
+          const allowed = invExcelFilters[key];
+          if (!Array.isArray(allowed)) return true;
+          return allowed.includes(getInvColVal(p, key));
+        });
+        return matchQ && matchCols;
+      });
+    }
+
+    function buildInvTableBodyHtml(list) {
+      if (!list.length) {
+        return `<tr><td colspan="10" style="text-align:center; padding:18px; color:var(--text-muted);">Không có vật tư phù hợp với bộ lọc.</td></tr>`;
+      }
+      return list.map((p, idx) => {
+        const isOut = (Number(p.qty) || 0) <= 0;
+        const kho = p.kho || p.location || 'Kho';
+        const tonDau = p.tonDau != null ? p.tonDau : p.qty;
+        const slXuat = p.slXuat != null ? p.slXuat : 0;
+        const ghiChu = p.note || '';
+        return `
+          <tr class="${isOut ? 'row-out' : 'row-ok'}">
+            <td style="text-align:center;">${idx + 1}</td>
+            <td><b>${escapeHtml(kho)}</b></td>
+            <td><code class="inline">${escapeHtml(p.partNo)}</code></td>
+            <td><b>${escapeHtml(p.name)}</b></td>
+            <td style="text-align:center;">${escapeHtml(p.unit)}</td>
+            <td class="inv-num">${tonDau}</td>
+            <td class="inv-num">${slXuat}</td>
+            <td class="inv-num" style="color:${isOut ? 'var(--danger)' : 'var(--emerald)'}; font-weight:800;">${p.qty} ${isOut ? '<span class="badge badge-danger" style="margin-left:4px;">Hết hàng</span>' : '<span class="badge badge-emerald" style="margin-left:4px;">Còn hàng</span>'}</td>
+            <td>${escapeHtml(ghiChu)}</td>
+            <td style="white-space:nowrap; text-align:center;">
+              <button class="btn btn-outline btn-sm" style="padding:4px 7px;" onclick="adjustStock('${p.id}', -1)" title="Xuất 1">−</button>
+              <button class="btn btn-emerald btn-sm" style="padding:4px 7px;" onclick="adjustStock('${p.id}', 1)" title="Nhập 1">+</button>
+              <button class="btn btn-outline btn-sm" style="padding:4px 7px;" onclick="openEditPartModal('${p.id}')" title="Sửa">✏️</button>
+              <button class="btn btn-danger btn-sm" style="padding:4px 7px;" onclick="openDeletePartConfirm('${p.id}')" title="Xóa">🗑️</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderInventory() {
+      const btnT = document.getElementById('btn-inv-table');
+      const btnC = document.getElementById('btn-inv-card');
+      if (btnT) btnT.classList.toggle('active', invViewMode === 'table');
+      if (btnC) btnC.classList.toggle('active', invViewMode === 'card');
+
+      const list = getFilteredInventory();
+      const countEl = document.getElementById('inv-count-label');
+      if (countEl) countEl.textContent = `Đang hiển thị: ${list.length} / ${(state.inventory || []).length} vật tư`;
+
+      const container = document.getElementById('inventory-list');
+      if (invViewMode === 'table') {
+        const thBtn = (key, label, align = 'left') => {
+          const isActive = Array.isArray(invExcelFilters[key]);
+          return `
+            <th style="text-align:${align};">
+              <div class="xl-th-inner">
+                <span>${label}</span>
+                <button type="button" class="xl-filter-btn ${isActive ? 'active' : ''}" onclick="openXlFilterPopover('${key}', this, event)" title="Lọc cột ${label}">${isActive ? '▼' : '▾'}</button>
+              </div>
+            </th>`;
+        };
+        container.innerHTML = `
+          <div class="inv-table-wrap">
+            <table class="inv-excel-table">
+              <thead>
+                <tr>
+                  <th style="width:46px; text-align:center;">STT</th>
+                  ${thBtn('kho', 'Mã Kho')}
+                  ${thBtn('partNo', 'Mã Hàng')}
+                  ${thBtn('name', 'Tên Hàng')}
+                  <th style="text-align:center;">ĐVT</th>
+                  <th class="inv-num" style="text-align:right;">SL tồn đầu kì</th>
+                  <th class="inv-num" style="text-align:right;">SL xuất tới ngày</th>
+                  <th class="inv-num" style="text-align:right;">SL tồn cuối kì</th>
+                  <th>Ghi chú</th>
+                  <th style="text-align:center;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="inv-table-tbody">
+                ${buildInvTableBodyHtml(list)}
+              </tbody>
+            </table>
+          </div>`;
+      } else {
+        if (!list.length) {
+          container.innerHTML = '<div class="empty">Chưa có vật tư phù hợp với bộ lọc.</div>';
+          return;
+        }
+        container.innerHTML = list.map(p => {
+          const isOut = (Number(p.qty) || 0) <= 0;
+          return `
+            <div class="card" style="border-color:${isOut ? 'rgba(239,68,68,0.55)' : 'rgba(16,185,129,0.45)'};">
+              <div class="inv-row">
+                <div>
+                  <div style="font-weight:700; font-size:14px;">${escapeHtml(p.name)}</div>
+                  <div style="font-size:12px; color:var(--text-muted);">Mã Hàng: <b>${escapeHtml(p.partNo)}</b> • Kho: <b>${escapeHtml(p.kho || p.location)}</b></div>
+                  ${p.note ? `<div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">Ghi chú: ${escapeHtml(p.note)}</div>` : ''}
+                  <div style="margin-top:6px;">${isOut ? `<span class="badge badge-danger">Hết hàng</span>` : `<span class="badge badge-emerald">Còn hàng</span>`}</div>
+                </div>
+                <div class="inv-qty ${isOut ? 'low' : ''}" style="${isOut ? '' : 'background:var(--emerald-bg); border-color:rgba(16,185,129,0.45); color:var(--emerald);'}"><div style="font-size:20px; font-weight:800;">${p.qty}</div><div style="font-size:11px;">${escapeHtml(p.unit)}</div></div>
+              </div>
+              <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-outline btn-sm" onclick="openEditPartModal('${p.id}')">✏️ Sửa</button>
+                  <button class="btn btn-danger btn-sm" onclick="openDeletePartConfirm('${p.id}')">🗑️ Xóa</button>
+                </div>
+                <div style="display:flex; gap:6px;">
+                  <button class="btn btn-outline btn-sm" onclick="adjustStock('${p.id}', -1)">− Xuất 1</button>
+                  <button class="btn btn-emerald btn-sm" onclick="adjustStock('${p.id}', 1)">+ Nhập 1</button>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function exportInventoryExcel() {
+      const list = getFilteredInventory();
+      if (!list.length) return showToast('Không có dữ liệu để xuất!');
+      const rows = [
+        ['STT', 'Mã Kho', 'Mã Hàng', 'Tên Hàng', 'ĐVT', 'SL tồn đầu kì', 'SL xuất tới ngày', 'SL tồn cuối kì', 'Ghi chú'],
+        ...list.map((p, i) => [
+          i + 1, p.kho || p.location || 'Kho', p.partNo || '', p.name || '', p.unit || 'Cái',
+          p.tonDau != null ? p.tonDau : p.qty, p.slXuat != null ? p.slXuat : 0, p.qty, p.note || ''
+        ])
+      ];
+      if (!window.__xlsxOffline && typeof XLSX !== 'undefined') {
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'VatTu');
+        XLSX.writeFile(wb, 'Ton_Kho_Vat_Tu_RTG.xlsx');
+      } else {
+        const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+        a.download = 'Ton_Kho_Vat_Tu_RTG.csv';
+        a.click();
+      }
+      showToast(`Đã xuất ${list.length} vật tư ra Excel!`);
+    }
+
+    function importInventoryExcel(e) {
+      const file = e.target.files[0]; if (!file) return;
+      if (window.__xlsxOffline || typeof XLSX === 'undefined') return showToast('Cần kết nối mạng để đọc file Excel!');
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+          if (!rows || rows.length < 2) return showToast('File Excel không có dữ liệu!');
+
+          const norm = (v) => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/\s+/g, ' ').trim();
+          const toNum = (v) => {
+            const n = parseFloat(String(v ?? '').replace(/,/g, '').trim());
+            return Number.isFinite(n) ? n : 0;
+          };
+
+          let headerIdx = -1;
+          for (let i = 0; i < Math.min(15, rows.length); i++) {
+            const line = (rows[i] || []).map(norm).join(' ');
+            if (line.includes('ma hang') || line.includes('ten hang') || line.includes('ten vat tu') || line.includes('part no') || line.includes('ton cuoi')) {
+              headerIdx = i;
+              break;
+            }
+          }
+          if (headerIdx === -1) headerIdx = 0;
+
+          const headers = (rows[headerIdx] || []).map(norm);
+          const findCol = (keywords, fallback) => {
+            const idx = headers.findIndex(h => keywords.some(k => h.includes(k)));
+            return idx >= 0 ? idx : fallback;
+          };
+
+          const is9ColFormat = headers.some(h => h.includes('ma hang') || h.includes('ten hang') || h.includes('ton cuoi')) || headers.length >= 8;
+          const colKho     = findCol(['ma kho', 'vi tri', 'kho'], 1);
+          const colMaHang  = findCol(['ma hang', 'part no', 'ma vt'], 2);
+          const colTenHang = findCol(['ten hang', 'ten vat tu', 'ten'], 3);
+          const colDvt     = findCol(['dvt', 'don vi'], 4);
+          const colTonDau  = findCol(['ton dau', 'dau ki', 'dau ky'], 5);
+          const colSlXuat  = findCol(['sl xuat', 'xuat toi', 'xuat'], 6);
+          const colTonCuoi = findCol(['ton cuoi', 'cuoi ki', 'cuoi ky', 'so luong', 'ton'], 7);
+          const colGhiChu  = findCol(['ghi chu', 'note'], 8);
+
+          let added = 0, updated = 0;
+          for (let i = headerIdx + 1; i < rows.length; i++) {
+            const r = rows[i]; if (!r) continue;
+            let name = '', partNo = '', location = 'Kho', qty = 0, minQty = 1, unit = 'Cái', tonDau = null, slXuat = 0, note = '', kho = '';
+
+            if (is9ColFormat) {
+              const maKho   = String(r[colKho] ?? '').trim();
+              const maHang  = String(r[colMaHang] ?? '').trim();
+              const tenHang = String(r[colTenHang] ?? '').trim();
+              const dvt     = String(r[colDvt] ?? 'Cái').trim();
+              tonDau  = toNum(r[colTonDau]);
+              slXuat  = toNum(r[colSlXuat]);
+              const rawCuoi = String(r[colTonCuoi] ?? '').trim();
+              const tonCuoi = rawCuoi !== '' ? toNum(rawCuoi) : Math.max(0, tonDau - slXuat);
+              note  = String(r[colGhiChu] ?? '').trim();
+
+              if (!tenHang && !maHang) continue;
+              const lineCheck = norm(`${maKho} ${maHang} ${tenHang}`);
+              if (
+                lineCheck.includes('tong cong') ||
+                lineCheck.includes('lap bang') ||
+                lineCheck.includes('thu kho') ||
+                lineCheck.includes('phong tc-kt') ||
+                norm(maHang).startsWith('tong')
+              ) continue;
+
+              name = tenHang || maHang;
+              partNo = maHang || ('PN-' + Date.now() + i);
+              kho = maKho || 'Kho';
+              location = kho;
+              qty = Math.round(tonCuoi);
+              minQty = 1;
+              unit = dvt || 'Cái';
+            } else {
+              if (!r[0]) continue;
+              name = String(r[0]).trim();
+              partNo = String(r[1] || ('PN-' + Date.now() + i)).trim();
+              location = String(r[2] || 'Kho').trim();
+              kho = location;
+              qty = parseInt(r[3], 10) || 0;
+              tonDau = qty;
+              minQty = parseInt(r[4], 10) || 1;
+              unit = String(r[5] || 'Cái').trim();
+            }
+
+            const exist = state.inventory.find(x => x.partNo.toLowerCase() === partNo.toLowerCase());
+            if (exist) {
+              exist.name = name; exist.location = location; exist.kho = kho;
+              exist.qty = qty; exist.tonDau = tonDau != null ? tonDau : qty;
+              exist.slXuat = slXuat; exist.note = note; exist.unit = unit;
+              if (!is9ColFormat) exist.minQty = minQty;
+              updated++;
+            } else {
+              state.inventory.unshift({
+                id: 'VT' + (state.nextVtNum++), name, partNo, location, kho, qty,
+                tonDau: tonDau != null ? tonDau : qty, slXuat, note, minQty, unit
+              });
+              added++;
+            }
+          }
+          saveState(); renderAll();
+          if (added === 0 && updated === 0) {
+            showToast('Không tìm thấy dòng vật tư hợp lệ (đã dò dòng tiêu đề ' + (headerIdx + 1) + ')');
+          } else {
+            showToast(`Đã nhập xong (tiêu đề dòng ${headerIdx + 1}): +${added} mới, cập nhật ${updated}!`);
+          }
+        } catch (err) {
+          showToast('Lỗi đọc file Excel: ' + (err && err.message ? err.message : 'Sai định dạng'));
+        }
+      };
+      reader.readAsArrayBuffer(file); e.target.value = '';
+    }
+
+    function adjustStock(id, d) {
+      const p = (state.inventory || []).find(x => x.id === id); if (!p) return;
+      if (p.qty + d < 0) return showToast('Tồn kho không thể âm');
+      p.qty += d; saveState(); renderAll();
+    }
+    function openNewPartModal() {
+      openModal(`
+        <div class="modal-head"><h3 class="modal-title">Thêm vật tư mới</h3><button class="close-btn" onclick="closeModal()">×</button></div>
+        <form onsubmit="event.preventDefault(); const fd=new FormData(event.target); state.inventory.unshift({id:'VT'+state.nextVtNum++, name:fd.get('name').trim(), partNo:fd.get('partNo').trim(), location:fd.get('location').trim()||'Kho', qty:+fd.get('qty')||0, minQty:+fd.get('minQty')||1, unit:fd.get('unit').trim()||'Cái'}); saveState(); closeModal(); renderAll(); showToast('Đã thêm vật tư');">
+          <div class="form-group"><label class="form-label">Tên vật tư *</label><input name="name" class="input" required /></div>
+          <div class="form-row-2"><div class="form-group"><label class="form-label">Part No *</label><input name="partNo" class="input" required /></div><div class="form-group"><label class="form-label">Vị trí kệ</label><input name="location" class="input" /></div></div>
+          <div class="form-row-3"><div class="form-group"><label class="form-label">Tồn đầu</label><input name="qty" type="number" value="1" class="input" /></div><div class="form-group"><label class="form-label">Min-stock</label><input name="minQty" type="number" value="2" class="input" /></div><div class="form-group"><label class="form-label">Đơn vị</label><input name="unit" value="Cái" class="input" /></div></div>
+          <button type="submit" class="btn btn-primary btn-block">Lưu vật tư</button>
+        </form>`);
+    }
+    function openEditPartModal(id) {
+      const p = (state.inventory || []).find(x => x.id === id); if (!p) return;
+      openModal(`
+        <div class="modal-head"><h3 class="modal-title">✏️ Chỉnh sửa vật tư (${p.partNo})</h3><button class="close-btn" onclick="closeModal()">×</button></div>
+        <form onsubmit="submitEditPart(event, '${p.id}')">
+          <div class="form-group"><label class="form-label">Tên vật tư *</label><input name="name" class="input" value="${escapeHtml(p.name)}" required /></div>
+          <div class="form-row-2"><div class="form-group"><label class="form-label">Part No *</label><input name="partNo" class="input" value="${escapeHtml(p.partNo)}" required /></div><div class="form-group"><label class="form-label">Vị trí kệ</label><input name="location" class="input" value="${escapeHtml(p.location)}" /></div></div>
+          <div class="form-row-3"><div class="form-group"><label class="form-label">Tồn kho</label><input name="qty" type="number" value="${p.qty}" class="input" /></div><div class="form-group"><label class="form-label">Min-stock</label><input name="minQty" type="number" value="${p.minQty}" class="input" /></div><div class="form-group"><label class="form-label">Đơn vị</label><input name="unit" value="${escapeHtml(p.unit)}" class="input" /></div></div>
+          <button type="submit" class="btn btn-primary btn-block">Cập nhật vật tư</button>
+        </form>`);
+    }
+    function submitEditPart(e, id) {
+      e.preventDefault(); const p = (state.inventory || []).find(x => x.id === id); if (!p) return;
+      const fd = new FormData(e.target);
+      p.name = fd.get('name').trim(); p.partNo = fd.get('partNo').trim(); p.location = fd.get('location').trim();
+      p.qty = +fd.get('qty') || 0; p.minQty = +fd.get('minQty') || 0; p.unit = fd.get('unit').trim() || 'Cái';
+      saveState(); closeModal(); renderAll(); showToast('Đã cập nhật vật tư!');
+    }
+    function openDeletePartConfirm(id) {
+      const p = (state.inventory || []).find(x => x.id === id); if (!p) return;
+      openModal(`
+        <div class="modal-head"><h3 class="modal-title">🗑️ Xóa vật tư</h3><button class="close-btn" onclick="closeModal()">×</button></div>
+        <p style="font-size:13.5px;">Bạn chắc chắn muốn xóa <b>${escapeHtml(p.name)}</b> (Part No: <code class="inline">${escapeHtml(p.partNo)}</code>)?</p>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-danger btn-block" onclick="state.inventory=state.inventory.filter(x=>x.id!=='${p.id}'); saveState(); closeModal(); renderAll(); showToast('Đã xóa vật tư!');">Xóa ngay</button>
+          <button class="btn btn-outline btn-block" onclick="closeModal()">Hủy</button>
+        </div>`);
+    }
+    function downloadInvTemplate() {
+      const csv = '\uFEFFTên vật tư,Part No,Vị trí kệ,Số lượng,Min-stock,Đơn vị\nRơ-le trung gian 24VDC,MY4N-J,Kệ A1-05,10,4,Cái\nCảm biến tiệm cận M18,E2E-X5ME1,Kệ B2-01,6,2,Cái\n';
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'Mau_Nhap_Vat_Tu_RTG.csv'; a.click();
+    }
+    function importInventoryExcel(e) {
+      const file = e.target.files[0]; if (!file) return;
+      if (window.__xlsxOffline || typeof XLSX === 'undefined') return showToast('Cần kết nối mạng để đọc file Excel!');
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
+          let added = 0, updated = 0;
+          for (let i = 1; i < rows.length; i++) {
+            const r = rows[i]; if (!r || !r[0]) continue;
+            const name = String(r[0]).trim(), partNo = String(r[1] || ('PN-' + Date.now() + i)).trim();
+            const location = String(r[2] || 'Kho').trim(), qty = parseInt(r[3], 10) || 0;
+            const minQty = parseInt(r[4], 10) || 1, unit = String(r[5] || 'Cái').trim();
+            const exist = state.inventory.find(x => x.partNo.toLowerCase() === partNo.toLowerCase());
+            if (exist) { exist.name = name; exist.location = location; exist.qty = qty; exist.minQty = minQty; exist.unit = unit; updated++; }
+            else { state.inventory.unshift({ id: 'VT' + (state.nextVtNum++), name, partNo, location, qty, minQty, unit }); added++; }
+          }
+          saveState(); renderAll(); showToast(`Đã nhập xong: +${added} mới, cập nhật ${updated}!`);
+        } catch (err) { showToast('File Excel/CSV không đúng định dạng!'); }
+      };
+      reader.readAsArrayBuffer(file); e.target.value = '';
+    }
+
+    function renderDriverRequests() {
+      document.getElementById('dr-status-chips').innerHTML = ['ALL', 'Chờ duyệt', 'Đã cấp phát'].map(s =>
+        `<button class="chip ${drStatusFilter === s ? 'active' : ''}" onclick="drStatusFilter='${s}'; renderDriverRequests()">${s === 'ALL' ? 'Tất cả yêu cầu' : s}</button>`
+      ).join('');
+      const list = (state.driverRequests || []).filter(r => drStatusFilter === 'ALL' || r.status === drStatusFilter);
+      document.getElementById('driver-req-list').innerHTML = list.length ? list.map(r => {
+        const part = (state.inventory || []).find(p => p.id === r.partId);
+        const pName = part ? part.name : (r.customPartName || 'Vật tư khác');
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <div><span class="badge badge-info">${r.craneId}</span> <b style="margin-left:6px;">${r.id}</b></div>
+              ${badgeStatus(r.status)}
+            </div>
+            <div style="font-weight:700; margin-bottom:4px;">📦 ${escapeHtml(pName)} — SL: ${r.qty}</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">${escapeHtml(r.driverName)} • ${escapeHtml(r.shift)} • ${escapeHtml(r.note)}</div>
+            <div style="display:flex; justify-content:flex-end; gap:6px; padding-top:8px; border-top:1px dashed var(--border);">
+              ${r.status === 'Chờ duyệt' ? `<button class="btn btn-emerald btn-sm" onclick="approveDriverReq('${r.id}')">✅ Duyệt &amp; Xuất kho</button>` : ''}
+              <button class="btn btn-danger btn-sm" onclick="deleteDriverReq('${r.id}')">🗑️ Xóa</button>
+            </div>
+          </div>`;
+      }).join('') : '<div class="empty">Chưa có yêu cầu vật tư từ tài xế.</div>';
+    }
+    function openDriverRequestModal() {
+      openModal(`
+        <div class="modal-head"><h3 class="modal-title">👷 Tài xế gửi yêu cầu vật tư</h3><button class="close-btn" onclick="closeModal()">×</button></div>
+        <form onsubmit="submitDriverReq(event)">
+          <div class="form-row-2"><div class="form-group"><label class="form-label">Mã cẩu</label><select name="craneId" class="select">${(state.cranes || []).map(c => `<option value="${c.id}">${c.name}</option>`).join('')}</select></div><div class="form-group"><label class="form-label">Ưu tiên</label><select name="priority" class="select">${PRIORITIES.map(p => `<option value="${p}">${p}</option>`).join('')}</select></div></div>
+          <div class="form-row-2"><div class="form-group"><label class="form-label">Tên tài xế *</label><input name="driverName" class="input" required /></div><div class="form-group"><label class="form-label">Ca trực</label><select name="shift" class="select"><option>Ca 1 (06h-14h)</option><option>Ca 2 (14h-22h)</option><option>Ca 3 (22h-06h)</option></select></div></div>
+          <div class="form-row-2">
+            <div class="form-group"><label class="form-label">Vật tư trong kho</label><select name="partId" class="select"><option value="">-- Nhập ngoài danh mục --</option>${(state.inventory || []).map(p => `<option value="${p.id}">${escapeHtml(p.name)} (Tồn: ${p.qty})</option>`).join('')}</select></div>
+            <div class="form-group"><label class="form-label">Số lượng</label><input name="qty" type="number" min="1" value="1" class="input" /></div>
+          </div>
+          <div class="form-group"><label class="form-label">Tên vật tư ngoài kho (nếu có)</label><input name="custom" class="input" placeholder="Ghi tên vật tư nếu không có trong danh sách..." /></div>
+          <div class="form-group"><label class="form-label">Ghi chú tình trạng *</label><textarea name="note" class="textarea" rows="2" required></textarea></div>
+          <button type="submit" class="btn btn-amber btn-block">Gửi yêu cầu về kho</button>
+        </form>`);
+    }
+    function submitDriverReq(e) {
+      e.preventDefault(); const fd = new FormData(e.target);
+      const req = {
+        id: 'YC-' + (state.nextDrNum++), craneId: fd.get('craneId'), driverName: fd.get('driverName').trim(),
+        shift: fd.get('shift'), partId: fd.get('partId'), customPartName: (fd.get('custom') || '').trim(),
+        qty: +fd.get('qty') || 1, priority: fd.get('priority'), note: fd.get('note').trim(),
+        status: 'Chờ duyệt', createdAt: new Date().toLocaleTimeString('vi-VN', { hour:'2-digit', minute:'2-digit' })
+      };
+      state.driverRequests.unshift(req); saveState(); closeModal(); renderAll();
+      playAlertBeep();
+      sendTelegramAlert(`🔔 YÊU CẦU VẬT TƯ MỚI (${req.id})\nCẩu: ${req.craneId}\nTài xế: ${req.driverName} (${req.shift})\nSL: ${req.qty}\nGhi chú: ${req.note}`);
+      showToast('Đã gửi yêu cầu về Quản lý/Thủ kho!');
+    }
+    function approveDriverReq(id) {
+      const r = (state.driverRequests || []).find(x => x.id === id); if (!r) return;
+      if (r.partId) {
+        const p = (state.inventory || []).find(x => x.id === r.partId);
+        if (p) p.qty = Math.max(0, p.qty - (r.qty || 1));
+      }
+      r.status = 'Đã cấp phát'; saveState(); renderAll(); showToast(`Đã duyệt & xuất kho ${id}!`);
+    }
+    function deleteDriverReq(id) {
+      state.driverRequests = (state.driverRequests || []).filter(x => x.id !== id);
+      saveState(); renderAll(); showToast('Đã xóa yêu cầu!');
+    }
+
+    function exportBackupJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = 'RTG_TCTT_Backup.json'; a.click();
+    }
+    function importBackupJSON(e) {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => { try { state = normalizeState(JSON.parse(ev.target.result)); saveState(); applyTheme(); renderAll(); showToast('Khôi phục thành công!'); } catch (err) { showToast('File không hợp lệ!'); } };
+      r.readAsText(f);
+    }
+    function confirmResetData() { state = createDefaultData(); saveState(); applyTheme(); renderAll(); showToast('Đã khôi phục dữ liệu mẫu!'); }
+    function openShareAppModal() { openModal(`<div class="modal-head"><h3 class="modal-title">📲 Chia sẻ App</h3><button class="close-btn" onclick="closeModal()">×</button></div><p style="font-size:13px;">Mở bằng điện thoại và chọn <b>Thêm vào màn hình chính</b> để dùng như app thật.</p>`); }
+    function openModal(html) { document.getElementById('modal-content').innerHTML = html; document.getElementById('modal-backdrop').classList.add('open'); }
+    function closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); }
+
+    checkAuthGate();
+    applyTheme();
+    renderAll();
+
+    const savedFbUrl = localStorage.getItem(FB_URL_KEY) || DEFAULT_FB_URL;
+    if (savedFbUrl) initFirebaseByUrl(savedFbUrl);
+  </script>
+</body>
+</html>
