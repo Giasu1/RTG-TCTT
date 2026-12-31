@@ -7,6 +7,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="RTG TCTT" />
+  <!-- Logo hiển thị trên tab trình duyệt -->
+<link rel="icon" type="image/png" href="bg-tctt_3.jfif" />
+
+<!-- Logo hiển thị khi tải/thêm app ra màn hình chính iPhone / iPad -->
+<link rel="apple-touch-icon" sizes="180x180" href="bg-tctt_3.jfif" />
+
+<!-- Liên kết file cấu hình cho Android / Chrome -->
+<link rel="manifest" href="manifest.json" />
   <title>RTG Tân Cảng Cái Mép Thị Vải - TCTT — Tồn đọng, Vật tư &amp; HMI</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" onerror="window.__xlsxOffline=true"></script>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" onerror="window.__ocrOffline=true"></script>
@@ -464,8 +472,6 @@
       display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 46;
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    .fab:hover { transform: scale(1.06); box-shadow: 0 12px 28px rgba(245, 158, 11, 0.55); }
-    .fab:active { transform: scale(0.95); }
 
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(2, 6, 23, 0.72);
@@ -735,6 +741,26 @@
             <h2 class="section-title">🖥️ Thiết bị RTG No01–No15</h2>
             <button class="btn btn-primary btn-sm" onclick="pingAllCranes()">Quét LAN toàn đội</button>
           </div>
+          <!-- KHỐI XEM HMI -->
+          <div style="border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:12px;margin-bottom:12px">
+            <div class="form-row-2">
+              <select id="hmi-crane" class="select" onchange="hmiConnect()"></select>
+              <input id="hmi-base" class="input" placeholder="http://IP_PC:6080">
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center">
+              <button class="btn btn-primary btn-sm" onclick="hmiConnect()">▶ Kết nối</button>
+              <button class="btn btn-outline btn-sm" onclick="hmiConnect(true)">↗ Tab mới</button>
+              <button class="btn btn-outline btn-sm" onclick="document.getElementById('hmi-frame').requestFullscreen?.()">⛶ Toàn màn hình</button>
+              <button class="btn btn-outline btn-sm" onclick="hmiPing()">🔌 Kiểm tra cầu nối</button>
+              <button class="btn btn-outline btn-sm" onclick="downloadVncTokens()">📄 tokens.cfg</button>
+              <button class="btn btn-emerald btn-sm" onclick="hmiBat(true)">📥 .bat chạy thu nhỏ</button>
+              <button class="btn btn-danger btn-sm" onclick="hmiBat(false)">🛑 .bat tắt</button>
+              <label style="font-size:12px"><input type="checkbox" id="hmi-viewonly" checked onchange="hmiConnect()"> Chỉ xem</label>
+            </div>
+            <div id="hmi-status" style="font-size:12.5px;margin-bottom:6px">Chọn cẩu rồi bấm Kết nối.</div>
+            <iframe id="hmi-frame" allow="fullscreen" style="width:100%;height:420px;border:1px solid var(--border);border-radius:10px;background:#020617"></iframe>
+          </div>
+ 
           <div class="fleet-grid" id="fleet-grid"></div>
         </section>
 
@@ -873,12 +899,9 @@
       <button class="nav-btn" data-tab="driver-req" onclick="switchTab('driver-req')"><span>👷</span>Tài xế</button>
       <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span>⚙️</span>Cài đặt</button>
     </nav>
-
-    <button class="fab" onclick="openBacklogFormModal()" title="Tạo nhanh phiếu tồn đọng">
+    <button class="fab" onclick="handleFabClick()" title="Tạo nhanh" style="display:none;">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
     </button>
-  </div>
-
   <div id="modal-backdrop" class="modal-backdrop" onclick="if(event.target.id==='modal-backdrop') closeModal()">
     <div class="modal-sheet" id="modal-content"></div>
   </div>
@@ -932,8 +955,6 @@
       document.querySelectorAll('.side-btn[data-tab], .nav-btn[data-tab]').forEach(btn => {
         btn.style.display = allowed.includes(btn.dataset.tab) ? '' : 'none';
       });
-      const fab = document.querySelector('.fab');
-      if (fab) fab.style.display = allowed.includes('backlog') ? 'flex' : 'none';
       const activePane = document.querySelector('.tab-pane.active');
       const curTab = activePane ? activePane.id.replace('tab-', '') : '';
       if (!allowed.includes(curTab)) {
@@ -1191,6 +1212,21 @@
       const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('show');
       clearTimeout(showToast._t); showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
     }
+    function updateFabVisibility(tab) {
+      const fab = document.querySelector('.fab');
+      if (!fab) return;
+      const allowed = getCurrentAllowedTabs();
+      const canShow = (tab === 'backlog' || tab === 'driver-req') && allowed.includes(tab);
+      fab.style.display = canShow ? 'flex' : 'none';
+      fab.title = tab === 'driver-req' ? 'Gửi yêu cầu vật tư mới' : 'Tạo nhanh phiếu tồn đọng';
+    }
+
+    function handleFabClick() {
+      const activePane = document.querySelector('.tab-pane.active');
+      const curTab = activePane ? activePane.id.replace('tab-', '') : '';
+      if (curTab === 'driver-req') openDriverRequestModal();
+      else openBacklogFormModal();
+    }
     function switchTab(tab) {
       const allowed = getCurrentAllowedTabs();
       if (!allowed.includes(tab)) {
@@ -1200,6 +1236,7 @@
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
       const target = document.getElementById(`tab-${tab}`); if (target) target.classList.add('active');
       document.querySelectorAll('[data-tab]').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+      updateFabVisibility(tab);
       renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1303,23 +1340,71 @@
           <div class="inv-qty low"><div style="font-size:18px; font-weight:800;">${p.qty}</div><div style="font-size:10px;">Min ${p.minQty} ${escapeHtml(p.unit)}</div></div>
         </div>`).join('') : '<div class="empty">Không có vật tư dưới ngưỡng Min-stock.</div>';
     }
-
-    function renderEquipment() {
-      document.getElementById('fleet-grid').innerHTML = (state.cranes || []).map(c => {
-        const cls = c.hmiStatus === 'Online' ? 'online' : (c.hmiStatus === 'Cảnh báo' ? 'warn' : 'offline');
-        const openCnt = (state.backlogs || []).filter(b => b.craneId === c.id && b.status !== 'Hoàn thành').length;
-        return `
-          <div class="crane-card ${cls}">
-            <div class="crane-top"><div class="crane-code">${c.name}</div>${badgeStatus(c.hmiStatus)}</div>
-            <div><span class="ip-mono" onclick="openHmiBridge('${c.id}')" title="Bấm để sửa IP HMI">${c.ip} ✏️</span></div>
-            <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(c.opStatus)} • <b>${openCnt}</b> tồn đọng mở</div>
-            <div style="display:flex; gap:6px; margin-top:auto;">
-              <button class="btn btn-primary btn-sm" style="flex:1;" onclick="openHmiBridge('${c.id}')">Liên kết HMI</button>
-              <button class="btn btn-outline btn-sm" onclick="showToast('Đang ping ${c.ip}...')">Ping</button>
-            </div>
-          </div>`;
-      }).join('');
+// ===== XEM HMI TRONG TAB THIẾT BỊ =====
+    function hmiFill() {
+      const sel = document.getElementById('hmi-crane'), base = document.getElementById('hmi-base');
+      const cur = sel.value;
+      sel.innerHTML = '<option value="">— Chọn cẩu —</option>' + (state.cranes || []).map(c => `<option value="${c.id}">${c.name} (${escapeHtml(c.ip)})</option>`).join('');
+      sel.value = cur;
+      if (!base.value) base.value = location.port === '6080' ? location.origin : (localStorage.getItem('rtg_novnc_base_v1') || 'http://127.0.0.1:6080');
     }
+    const hmiBase = () => document.getElementById('hmi-base').value.trim().replace(/\/+$/, '');
+    function hmiConnect(newTab) {
+      const c = state.cranes.find(x => x.id === document.getElementById('hmi-crane').value);
+      if (!c) return showToast('Hãy chọn cẩu trước');
+      const base = hmiBase();
+      localStorage.setItem('rtg_novnc_base_v1', base);
+      const url = `${base}/vnc.html?autoconnect=true&reconnect=true&resize=scale&view_only=${document.getElementById('hmi-viewonly').checked}&path=${encodeURIComponent('websockify?token=' + c.id)}`;
+      document.getElementById('hmi-status').textContent = `Đang xem ${c.name} – ${c.ip}:${c.vncPort || 5900}`;
+      // Trang https không nhúng được khung http
+      if (newTab || (location.protocol === 'https:' && base.startsWith('http:'))) return window.open(url, '_blank');
+      document.getElementById('hmi-frame').src = url;
+    }
+    async function hmiPing() {
+      const el = document.getElementById('hmi-status');
+      el.textContent = '⏳ Đang kiểm tra...';
+      try {
+        await fetch(hmiBase() + '/vnc.html', { mode: 'no-cors', signal: AbortSignal.timeout(3000) });
+        el.textContent = '✅ Máy trung gian có phản hồi (chưa xác nhận tới được HMI).';
+      } catch (e) { el.textContent = '❌ Không liên lạc được máy trung gian.'; }
+    }
+    function hmiBat(start) {
+      const lines = start ? ['@echo off',
+        'if not exist C:\\noVNC\\tokens.cfg (echo Thieu C:\\noVNC\\tokens.cfg & pause & exit /b)',
+        'start "RTG HMI" /min cmd /k python -m websockify --web C:\\noVNC --token-plugin TokenFile --token-source C:\\noVNC\\tokens.cfg 6080']
+        : ['@echo off', `for /f "tokens=5" %%a in ('netstat -aon ^| findstr ":6080" ^| findstr LISTENING') do taskkill /F /PID %%a`, 'pause'];
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([lines.join('\r\n') + '\r\n'], { type: 'text/plain' }));
+      a.download = start ? 'start_hmi_thu_nho.bat' : 'stop_hmi.bat';
+      a.click();
+    }
+ 
+    function downloadVncTokens() {
+      const text = state.cranes.map(c => `${c.id}: ${c.ip}:${c.vncPort || 5900}`).join('\n') + '\n';
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+      link.download = 'tokens.cfg';
+      link.click();
+      showToast('Đã tải tokens.cfg');
+    }
+   
+   function renderEquipment() {
+  hmiFill(); // <-- Đổ 15 cẩu vào ô <select id="hmi-crane"> và điền sẵn http://127.0.0.1:6080
+  document.getElementById('fleet-grid').innerHTML = (state.cranes || []).map(c => {
+    const cls = c.hmiStatus === 'Online' ? 'online' : (c.hmiStatus === 'Cảnh báo' ? 'warn' : 'offline');
+    const openCnt = (state.backlogs || []).filter(b => b.craneId === c.id && b.status !== 'Hoàn thành').length;
+    return `
+      <div class="crane-card ${cls}">
+        <div class="crane-top"><div class="crane-code">${c.name}</div>${badgeStatus(c.hmiStatus)}</div>
+        <div><span class="ip-mono" onclick="openHmiBridge('${c.id}')" title="Bấm để sửa IP HMI">${c.ip} ✏️</span></div>
+        <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(c.opStatus)} • <b>${openCnt}</b> tồn đọng mở</div>
+        <div style="display:flex; gap:6px; margin-top:auto;">
+          <button class="btn btn-primary btn-sm" style="flex:1;" onclick="openHmiBridge('${c.id}')">Liên kết HMI</button>
+          <button class="btn btn-outline btn-sm" onclick="showToast('Đang ping ${c.ip}...')">Ping</button>
+        </div>
+      </div>`;
+  }).join('');
+}
     function pingAllCranes() { showToast('Đã gửi lệnh quét LAN tới 15 màn hình TS2060i!'); }
 
     function buildRtgSvg(c) {
